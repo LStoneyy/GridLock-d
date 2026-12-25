@@ -5,16 +5,16 @@
 #include <string>
 #include <vector>
 
+#include "core/level.hpp"
 #include "core/math.hpp"
 #include "core/simulation.hpp"
 #include "game/canvas.hpp"
-#include "game/test_scene.hpp"
 
 namespace gridlock {
 
-// Owns the window, the canvas, the test scene's Simulation, and the fixed-step accumulator
-// loop. update(dt) and draw(alpha) are the seams later phases (real levels, HUD, screens)
-// hook into.
+// Owns the window, the canvas, the loaded levels, the current level's Simulation, and the
+// fixed-step accumulator loop. update(dt) and draw(alpha) are the seams later phases (HUD,
+// screens) hook into.
 class App {
 public:
     struct Options {
@@ -53,16 +53,19 @@ private:
         WindowGuard& operator=(const WindowGuard&) = delete;
     };
 
-    // Advances the simulation by one fixed step, with the given input.
+    // Advances the simulation by one fixed step, with the given input. A no-op while no level
+    // could be loaded (simulation_ is then empty, see the App constructor).
     void update(const DriveInput& input, double dt);
     // Draws one rendered frame. alpha in [0, 1] is how far into the next fixed step the
     // current real time is, for interpolating between the previous and current state (1
     // means "exactly at the current state", used in --drive mode, which has no real time to
-    // interpolate against).
+    // interpolate against). While no level could be loaded, draws noLevelMessage_ instead of
+    // the scene.
     void draw(double alpha);
 
-    // Resets the simulation to the scene's start pose and clears interpolation/hit state, so
-    // the next draw shows the reset pose with no blending from the pose before it.
+    // Resets the simulation to the level's start pose and clears interpolation/hit state, so
+    // the next draw shows the reset pose with no blending from the pose before it. A no-op
+    // while no level could be loaded.
     void resetSimulation();
 
     // Returns the next scripted input from options_.driveScript, advancing through its
@@ -75,8 +78,12 @@ private:
     bool quit_ = false;
     int renderedFrames_ = 0;
 
-    TestScene scene_;
-    Simulation simulation_;
+    // Set from the first valid level found by loadLevels() at construction (see App::App);
+    // left empty (with noLevelMessage_ set instead) if none was valid.
+    std::optional<Level> level_;
+    std::optional<Simulation> simulation_;
+    std::string noLevelMessage_;
+
     Pose prevPose_;
     Pose currPose_;
     int hitCount_ = 0;

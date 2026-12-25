@@ -21,6 +21,11 @@ struct Overlap {
 // normal/depth, the same as any other overlap: the axis of least penetration).
 Overlap intersect(const Obb& car, const Obb& obstacle);
 
+// Whether every corner of inner lies inside outer (its own rotated rectangle), edges counted
+// as inside with a 1e-6 tolerance. Unlike intersect()/Overlap, this is a one-sided
+// containment test: it does not imply (and is not implied by) an overlap between the two.
+bool containsObb(const Obb& outer, const Obb& inner);
+
 // A static obstacle: a parked car, a wall, etc. Several obstacles may share one id (the four
 // boundary walls do, see boundaryWalls below) so that touching any of them counts as touching
 // one and the same thing for hit counting.

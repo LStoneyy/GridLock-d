@@ -5,7 +5,7 @@ out of a tight parking lot to a marked exit; every other parked car and every
 wall is static. It is not a sliding puzzle: nothing but your own car ever
 moves.
 
-Status: in development. A drivable car with collisions in a test scene; levels,
+Status: in development. Levels load from JSON and are drivable with collisions;
 scoring and the real HUD follow. See `PLAN.md` and `specs/` for the full design and the
 remaining phases.
 
@@ -72,6 +72,33 @@ ctest --preset release
 # or, with sanitizers:
 ctest --preset debug
 ```
+
+## Levels
+
+Every level is one file, `data/levels/NNN-slug.json`. Drop a new file in and
+restart the game; there is no list to update and nothing to rebuild.
+
+```json
+{
+  "formatVersion": 1,
+  "name": "First Exit",
+  "size": [320, 166],
+  "parTime": 20,
+  "start": { "pos": [40, 83], "angle": 0 },
+  "exit": { "pos": [300, 83], "size": [36, 28], "angle": 0 },
+  "cars": [{ "type": "sedan", "pos": [160, 40], "angle": 90, "color": 2 }],
+  "walls": [{ "pos": [100, 20], "size": [40, 6], "angle": 0 }]
+}
+```
+
+- `pos` is always the centre, in pixels from the top-left corner of the lot.
+- Angles are in degrees: 0 points east, positive turns clockwise.
+- Car types (length x width): `compact` 20x11, `sedan` 24x12, `van` 28x13,
+  `truck` 38x14. Your own car is a sedan.
+- Optional: `color` (0-5), `angle` of the exit and of walls, and a `scoring`
+  object with `startScore`, `hitPenalty` and `secondPenalty`.
+
+Invalid files are skipped, with the reason printed to stderr.
 
 ## Wayland
 

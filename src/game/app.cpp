@@ -1,11 +1,18 @@
 #include "game/app.hpp"
 
+#include <array>
 #include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <sstream>
+#include <string>
 
 #include <raylib.h>
 #include <rlgl.h>
 
+#include "core/level_repo.hpp"
 #include "game/input.hpp"
+#include "game/paths.hpp"
 
 namespace gridlock {
 
@@ -13,15 +20,25 @@ namespace {
 constexpr double kFixedDt = 1.0 / 120.0;
 constexpr double kMaxFrameTime = 0.25;
 constexpr double kPlayfieldOffsetY = 14.0;
+constexpr double kPlayfieldHeight = kCanvasHeight - kPlayfieldOffsetY;
 constexpr double kPi = 3.14159265358979323846;
 
-// Draws one oriented box as a plain rotated rectangle placeholder, in playfield-local
-// coordinates (shifted down by kPlayfieldOffsetY to land in the playfield area of the
-// canvas; the HUD strip above it stays clear of game objects).
+// Placeholder palette for parked cars, indexed by ParkedCar::color (0-5).
+constexpr std::array<Color, 6> kCarColors = {MAROON, ORANGE, GOLD, LIME, VIOLET, PINK};
+
+Obb translated(const Obb& box, const Vec2& offset) {
+    Obb result = box;
+    result.center = box.center + offset;
+    return result;
+}
+
+// Draws one oriented box as a plain rotated rectangle placeholder, in canvas pixel
+// coordinates (callers translate playfield-local coordinates into place first, see
+// translated() above).
 void drawObb(const Obb& box, Color color) {
     const Rectangle rec{
         static_cast<float>(box.center.x),
-        static_cast<float>(box.center.y + kPlayfieldOffsetY),
+        static_cast<float>(box.center.y),
         static_cast<float>(box.half.x * 2.0),
         static_cast<float>(box.half.y * 2.0),
     };
@@ -40,6 +57,43 @@ void drawFrontStripe(const Obb& box, Color color) {
     drawObb(stripe, color);
 }
 
+// Greedy word-wrap (falling back to a character-by-character split for a single word wider
+// than maxWidth) so a long message/path fits within maxWidth px at fontSize.
+std::vector<std::string> wrapText(const std::string& text, int maxWidth, int fontSize) {
+    std::vector<std::string> lines;
+    std::string current;
+    std::istringstream words(text);
+    std::string word;
+    while (words >> word) {
+        const std::string candidate = current.empty() ? word : current + " " + word;
+        if (MeasureText(candidate.c_str(), fontSize) <= maxWidth) {
+            current = candidate;
+            continue;
+        }
+        if (!current.empty()) {
+            lines.push_back(current);
+            current.clear();
+        }
+        if (MeasureText(word.c_str(), fontSize) <= maxWidth) {
+            current = word;
+            continue;
+        }
+        std::string piece;
+        for (char c : word) {
+            const std::string next = piece + c;
+            if (MeasureText(next.c_str(), fontSize) > maxWidth && !piece.empty()) {
+                lines.push_back(piece);
+                piece = std::string(1, c);
+            } else {
+                piece = next;
+            }
+        }
+        current = piece;
+    }
+    if (!current.empty()) lines.push_back(current);
+    return lines;
+}
+
 }  // namespace
 
 App::WindowGuard::WindowGuard(int width, int height) {
@@ -56,23 +110,32 @@ App::WindowGuard::~WindowGuard() {
     CloseWindow();
 }
 
-App::App(Options options)
-    : options_(std::move(options)),
-      window_(options_.windowWidth, options_.windowHeight),
-      scene_(buildTestScene()),
-      simulation_(scene_.playerParams, scene_.obstacles, scene_.playerStart) {
-    prevPose_ = simulation_.state().pose;
-    currPose_ = simulation_.state().pose;
+App::App(Options options) : options_(std::move(options)), window_(options_.windowWidth, options_.windowHeight) {
+    const std::filesystem::path levelsDir = resolveDataDir() / "levels";
+    LevelRepo repo = loadLevels(levelsDir);
+    for (const std::string& error : repo.errors) {
+        std::fprintf(stderr, "%s\n", error.c_str());
+    }
+
+    if (!repo.levels.empty()) {
+        level_ = repo.levels.front();
+        simulation_.emplace(makeSimulation(*level_));
+        prevPose_ = simulation_->state().pose;
+        currPose_ = simulation_->state().pose;
+    } else {
+        noLevelMessage_ = "No valid level found. Checked: " + levelsDir.string();
+    }
 }
 
 App::~App() = default;
 
 void App::resetSimulation() {
-    simulation_.reset();
+    if (!simulation_.has_value()) return;
+    simulation_->reset();
     hitCount_ = 0;
     // No interpolation from the pose before the reset.
-    prevPose_ = simulation_.state().pose;
-    currPose_ = simulation_.state().pose;
+    prevPose_ = simulation_->state().pose;
+    currPose_ = simulation_->state().pose;
 }
 
 DriveInput App::nextScriptInput() {
@@ -92,7 +155,8 @@ DriveInput App::nextScriptInput() {
 }
 
 void App::update(const DriveInput& input, double dt) {
-    const std::vector<CollisionEvent> events = simulation_.step(input, dt);
+    if (!simulation_.has_value()) return;
+    const std::vector<CollisionEvent> events = simulation_->step(input, dt);
     hitCount_ += static_cast<int>(events.size());
 }
 
@@ -100,16 +164,38 @@ void App::draw(double alpha) {
     canvas_.begin();
     ClearBackground(BLACK);
 
-    // Playfield background (asphalt), offset below the HUD strip, which stays dark/empty.
-    DrawRectangle(0, static_cast<int>(kPlayfieldOffsetY), static_cast<int>(scene_.fieldWidth),
-                  static_cast<int>(scene_.fieldHeight), DARKGRAY);
-
-    for (const Obstacle& obstacle : scene_.obstacles) {
-        // The boundary walls sit outside the field by construction and are never drawn.
-        if (obstacle.id == scene_.boundaryObstacleId) {
-            continue;
+    if (!simulation_.has_value()) {
+        const std::vector<std::string> lines = wrapText(noLevelMessage_, kCanvasWidth - 20, 10);
+        int y = 70;
+        for (const std::string& line : lines) {
+            DrawText(line.c_str(), 10, y, 10, RAYWHITE);
+            y += 12;
         }
-        drawObb(obstacle.box, GRAY);
+        canvas_.end();
+        return;
+    }
+
+    // Smaller-than-playfield levels are centered; the area outside the level's own size stays
+    // the canvas background (dark), set above.
+    const Vec2 fieldOffset{
+        (kCanvasWidth - level_->size.x) / 2.0,
+        kPlayfieldOffsetY + (kPlayfieldHeight - level_->size.y) / 2.0,
+    };
+
+    DrawRectangle(static_cast<int>(fieldOffset.x), static_cast<int>(fieldOffset.y),
+                  static_cast<int>(level_->size.x), static_cast<int>(level_->size.y), DARKGRAY);
+
+    // Exit zone: a green placeholder, drawn below the cars and walls.
+    drawObb(translated(level_->exit, fieldOffset), Color{0, 180, 0, 160});
+
+    for (const Obb& wall : level_->walls) {
+        drawObb(translated(wall, fieldOffset), LIGHTGRAY);
+    }
+    for (const ParkedCar& car : level_->cars) {
+        const VehicleDimensions dims = dimensionsOf(car.type);
+        const Obb box{car.pose.pos, Vec2{dims.length / 2.0, dims.width / 2.0}, car.pose.angle};
+        const Color color = kCarColors[static_cast<std::size_t>(car.color) % kCarColors.size()];
+        drawObb(translated(box, fieldOffset), color);
     }
 
     const Vec2 pos{
@@ -117,9 +203,10 @@ void App::draw(double alpha) {
         prevPose_.pos.y + (currPose_.pos.y - prevPose_.pos.y) * alpha,
     };
     const double angle = lerpAngle(prevPose_.angle, currPose_.angle, alpha);
-    const Obb playerBox{pos, Vec2{scene_.playerParams.length / 2.0, scene_.playerParams.width / 2.0}, angle};
-    drawObb(playerBox, SKYBLUE);
-    drawFrontStripe(playerBox, RAYWHITE);
+    const VehicleParams& playerParams = simulation_->params();
+    const Obb playerBox{pos, Vec2{playerParams.length / 2.0, playerParams.width / 2.0}, angle};
+    drawObb(translated(playerBox, fieldOffset), SKYBLUE);
+    drawFrontStripe(translated(playerBox, fieldOffset), RAYWHITE);
 
     DrawText(TextFormat("Hits: %d", hitCount_), 4, 2, 10, WHITE);
 
@@ -153,7 +240,7 @@ int App::run() {
             prevPose_ = currPose_;
             update(nextScriptInput(), kFixedDt);
             update(nextScriptInput(), kFixedDt);
-            currPose_ = simulation_.state().pose;
+            currPose_ = simulation_.has_value() ? simulation_->state().pose : currPose_;
             prevPose_ = currPose_;
             alpha = 1.0;
         } else {
@@ -166,7 +253,7 @@ int App::run() {
             while (accumulator >= kFixedDt) {
                 prevPose_ = currPose_;
                 update(driveInput, kFixedDt);
-                currPose_ = simulation_.state().pose;
+                currPose_ = simulation_.has_value() ? simulation_->state().pose : currPose_;
                 accumulator -= kFixedDt;
             }
             alpha = accumulator / kFixedDt;

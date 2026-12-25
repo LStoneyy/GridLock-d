@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "name": "First Exit",
+  "size": [320, 166],
+  "parTime": 20,
+  "start": { "pos": [40, 83], "angle": 0 },
+  "exit": { "pos": [300, 83], "size": [36, 28], "angle": 0 },
+  "cars": [
+    { "type": "sedan", "pos": [160, 40], "angle": 90 },
+    { "type": "sedan", "pos": [160, 126], "angle": 90 }
+  ],
+  "walls": []
+}

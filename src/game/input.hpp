@@ -18,7 +18,7 @@ FrameInput pollFrameInput();
 
 // Held-key ("is down") driving input, WASD and arrow keys both mapping to the same
 // DriveInput (W/Up = throttle, S/Down = reverse, A/Left = left, D/Right = right). Polled once
-// per fixed simulation step while no --drive script is active (see App); a --drive script
+// per rendered frame while no --drive script is active (see App); a --drive script
 // overrides this with scripted input instead and this is not polled at all while it runs.
 DriveInput pollDriveInput();
 

@@ -17,6 +17,20 @@ double projectedRadius(const Obb& box, const Vec2& axis) {
 
 }  // namespace
 
+bool containsObb(const Obb& outer, const Obb& inner) {
+    constexpr double kTolerance = 1e-6;
+    const Vec2 axisX = Vec2{1.0, 0.0}.rotated(outer.angle);
+    const Vec2 axisY = Vec2{0.0, 1.0}.rotated(outer.angle);
+    for (const Vec2& corner : inner.corners()) {
+        const Vec2 rel = corner - outer.center;
+        if (std::fabs(rel.dot(axisX)) > outer.half.x + kTolerance ||
+            std::fabs(rel.dot(axisY)) > outer.half.y + kTolerance) {
+            return false;
+        }
+    }
+    return true;
+}
+
 Overlap intersect(const Obb& car, const Obb& obstacle) {
     const std::array<Vec2, 4> axes = {
         Vec2{1.0, 0.0}.rotated(car.angle),
