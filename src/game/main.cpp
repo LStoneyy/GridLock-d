@@ -1,6 +1,7 @@
 #include <charconv>
 #include <cstddef>
 #include <cstdio>
+#include <exception>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -114,6 +115,11 @@ int main(int argc, char** argv) {
 
     TraceLog(LOG_INFO, "Data directory: %s", gridlock::resolveDataDir().c_str());
 
-    gridlock::App app(std::move(options));
-    return app.run();
+    try {
+        gridlock::App app(std::move(options));
+        return app.run();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "error: %s\n", e.what());
+        return 1;
+    }
 }

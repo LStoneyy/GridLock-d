@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 #include <raylib.h>
@@ -63,6 +64,9 @@ std::vector<std::string> wrapText(const std::string& text, int maxWidth, int fon
 App::WindowGuard::WindowGuard(int width, int height) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
     InitWindow(width, height, "GridLock'd");
+    if (!IsWindowReady()) {
+        throw std::runtime_error("could not open a window (is a display available?)");
+    }
     // Upper bound for drivers that ignore the vsync hint.
     SetTargetFPS(240);
     SetWindowMinSize(kCanvasWidth, kCanvasHeight);
