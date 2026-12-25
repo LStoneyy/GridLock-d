@@ -38,6 +38,9 @@ add_library(gridlock_core STATIC
     src/core/simulation.hpp
     src/core/simulation.cpp
     src/core/scoring.hpp
+    src/core/scoring.cpp
+    src/core/session.hpp
+    src/core/session.cpp
     src/core/level.hpp
     src/core/level.cpp
     src/core/level_repo.hpp
@@ -58,6 +61,15 @@ add_executable(gridlockd
     src/game/input.cpp
     src/game/paths.hpp
     src/game/paths.cpp
+    src/game/screens/screen.hpp
+    src/game/screens/play.hpp
+    src/game/screens/play.cpp
+    src/game/screens/result.hpp
+    src/game/screens/result.cpp
+    src/game/render/world.hpp
+    src/game/render/world.cpp
+    src/game/render/hud.hpp
+    src/game/render/hud.cpp
 )
 target_include_directories(gridlockd PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlockd PRIVATE gridlock_core raylib)
@@ -82,6 +94,8 @@ if(BUILD_TESTING)
         tests/test_simulation.cpp
         tests/test_level.cpp
         tests/test_level_repo.cpp
+        tests/test_session.cpp
+        tests/test_scoring.cpp
     )
     target_include_directories(gridlock_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(gridlock_tests PRIVATE gridlock_core doctest::doctest)

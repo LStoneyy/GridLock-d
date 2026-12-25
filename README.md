@@ -5,8 +5,8 @@ out of a tight parking lot to a marked exit; every other parked car and every
 wall is static. It is not a sliding puzzle: nothing but your own car ever
 moves.
 
-Status: in development. Levels load from JSON and are drivable with collisions;
-scoring and the real HUD follow. See `PLAN.md` and `specs/` for the full design and the
+Status: in development. Levels are playable from start to result screen, with
+placeholder graphics; more levels, pixel art and a menu follow. See `PLAN.md` and `specs/` for the full design and the
 remaining phases.
 
 ## Controls
@@ -16,9 +16,20 @@ remaining phases.
 | W / Up | Accelerate (brakes while rolling backwards) |
 | S / Down | Reverse (brakes while rolling forwards) |
 | A, D / Left, Right | Steer; the car only turns while it is moving |
-| R | Reset |
+| R, or click `[R] RESET` | Restart the level |
+| Enter | Next level (on the result screen) |
 | F11 | Fullscreen |
 | Esc | Quit |
+
+## Scoring
+
+You start each level with 1000 points. Every collision costs 100, and every full
+second over par costs 5. The clock starts with your first press of the
+accelerator or reverse. Three stars need a run without collisions within par;
+two stars need at least 600 points. A level is done as soon as your whole car is
+inside the exit.
+
+`--level N` starts at the Nth level.
 
 ## Building
 

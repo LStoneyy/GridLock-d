@@ -1,7 +1,6 @@
 #include "game/app.hpp"
 
-#include <array>
-#include <cmath>
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <sstream>
@@ -11,51 +10,16 @@
 #include <rlgl.h>
 
 #include "core/level_repo.hpp"
+#include "core/scoring.hpp"
 #include "game/input.hpp"
 #include "game/paths.hpp"
+#include "game/render/hud.hpp"
 
 namespace gridlock {
 
 namespace {
-constexpr double kFixedDt = 1.0 / 120.0;
+constexpr double kFixedDt = 1.0 / kStepsPerSecond;
 constexpr double kMaxFrameTime = 0.25;
-constexpr double kPlayfieldOffsetY = 14.0;
-constexpr double kPlayfieldHeight = kCanvasHeight - kPlayfieldOffsetY;
-constexpr double kPi = 3.14159265358979323846;
-
-// Placeholder palette for parked cars, indexed by ParkedCar::color (0-5).
-constexpr std::array<Color, 6> kCarColors = {MAROON, ORANGE, GOLD, LIME, VIOLET, PINK};
-
-Obb translated(const Obb& box, const Vec2& offset) {
-    Obb result = box;
-    result.center = box.center + offset;
-    return result;
-}
-
-// Draws one oriented box as a plain rotated rectangle placeholder, in canvas pixel
-// coordinates (callers translate playfield-local coordinates into place first, see
-// translated() above).
-void drawObb(const Obb& box, Color color) {
-    const Rectangle rec{
-        static_cast<float>(box.center.x),
-        static_cast<float>(box.center.y),
-        static_cast<float>(box.half.x * 2.0),
-        static_cast<float>(box.half.y * 2.0),
-    };
-    const Vector2 origin{static_cast<float>(box.half.x), static_cast<float>(box.half.y)};
-    const float rotationDeg = static_cast<float>(box.angle * 180.0 / kPi);
-    DrawRectanglePro(rec, origin, rotationDeg, color);
-}
-
-// Draws a front ("windscreen") stripe across the front third of box, in box's own color plus
-// a lighter tint, so the car's heading reads clearly even for a plain placeholder rectangle.
-void drawFrontStripe(const Obb& box, Color color) {
-    const Vec2 heading = Vec2{1.0, 0.0}.rotated(box.angle);
-    Obb stripe = box;
-    stripe.half.x = box.half.x / 3.0;
-    stripe.center = box.center + heading * (box.half.x - stripe.half.x);
-    drawObb(stripe, color);
-}
 
 // Greedy word-wrap (falling back to a character-by-character split for a single word wider
 // than maxWidth) so a long message/path fits within maxWidth px at fontSize.
@@ -102,7 +66,7 @@ App::WindowGuard::WindowGuard(int width, int height) {
     // Upper bound for drivers that ignore the vsync hint.
     SetTargetFPS(240);
     SetWindowMinSize(kCanvasWidth, kCanvasHeight);
-    // Esc quits in this phase (see FrameInput); once screens exist, it means "back" instead.
+    // Esc quits in this phase (see FrameInput); once a menu screen exists, it means "back".
     SetExitKey(KEY_NULL);
 }
 
@@ -118,10 +82,10 @@ App::App(Options options) : options_(std::move(options)), window_(options_.windo
     }
 
     if (!repo.levels.empty()) {
-        level_ = repo.levels.front();
-        simulation_.emplace(makeSimulation(*level_));
-        prevPose_ = simulation_->state().pose;
-        currPose_ = simulation_->state().pose;
+        levels_ = std::move(repo.levels);
+        bestScore_.assign(levels_.size(), 0);
+        const std::size_t startIndex = std::min(options_.startLevelIndex, levels_.size() - 1);
+        startLevel(startIndex);
     } else {
         noLevelMessage_ = "No valid level found. Checked: " + levelsDir.string();
     }
@@ -129,13 +93,11 @@ App::App(Options options) : options_(std::move(options)), window_(options_.windo
 
 App::~App() = default;
 
-void App::resetSimulation() {
-    if (!simulation_.has_value()) return;
-    simulation_->reset();
-    hitCount_ = 0;
-    // No interpolation from the pose before the reset.
-    prevPose_ = simulation_->state().pose;
-    currPose_ = simulation_->state().pose;
+void App::startLevel(std::size_t index) {
+    currentLevelIndex_ = index;
+    play_.emplace(levels_[index], static_cast<int>(index) + 1, static_cast<int>(levels_.size()));
+    result_.reset();
+    active_ = &*play_;
 }
 
 DriveInput App::nextScriptInput() {
@@ -154,17 +116,71 @@ DriveInput App::nextScriptInput() {
     return input;
 }
 
-void App::update(const DriveInput& input, double dt) {
-    if (!simulation_.has_value()) return;
-    const std::vector<CollisionEvent> events = simulation_->step(input, dt);
-    hitCount_ += static_cast<int>(events.size());
+void App::handleRequest(ScreenRequest request) {
+    switch (request) {
+        case ScreenRequest::None:
+            break;
+        case ScreenRequest::Quit:
+            quit_ = true;
+            break;
+        case ScreenRequest::ShowResult: {
+            const Session& session = play_->session();
+            bestScore_[currentLevelIndex_] = std::max(bestScore_[currentLevelIndex_], session.score());
+            long long totalScore = 0;
+            for (int s : bestScore_) totalScore += s;
+
+            const VehicleDimensions dims = dimensionsOf(VehicleType::Sedan);
+            const Obb carBox{session.vehicle().pose.pos, Vec2{dims.length / 2.0, dims.width / 2.0},
+                              session.vehicle().pose.angle};
+
+            ResultSummary summary;
+            summary.level = session.level();
+            summary.carBox = carBox;
+            summary.levelNumber = play_->levelNumber();
+            summary.totalLevels = play_->totalLevels();
+            summary.score = session.score();
+            summary.stars = session.stars();
+            summary.hits = session.hits();
+            summary.timeSeconds = session.timeSeconds();
+            summary.parTime = summary.level.parTime;
+            summary.totalScore = totalScore;
+            summary.isLastLevel = currentLevelIndex_ + 1 == levels_.size();
+
+            result_.emplace(std::move(summary));
+            active_ = &*result_;
+            break;
+        }
+        case ScreenRequest::NextLevel:
+            startLevel(currentLevelIndex_ + 1);
+            break;
+        case ScreenRequest::RetryLevel:
+            startLevel(currentLevelIndex_);
+            break;
+        case ScreenRequest::RestartRun:
+            std::fill(bestScore_.begin(), bestScore_.end(), 0);
+            startLevel(0);
+            break;
+    }
 }
 
 void App::draw(double alpha) {
     canvas_.begin();
     ClearBackground(BLACK);
 
-    if (!simulation_.has_value()) {
+    if (options_.hudTest) {
+        render::hud::HudState hud;
+        hud.levelNumber = 100;
+        hud.score = 1000;
+        hud.hits = 99;
+        hud.timeSeconds = 9 * 60 + 59;
+        hud.parTime = 9 * 60 + 59;
+        hud.hitFlashSeconds = 0.0;
+        render::hud::draw(hud);
+        canvas_.end();
+        return;
+    }
+
+    if (active_ == nullptr) {
         const std::vector<std::string> lines = wrapText(noLevelMessage_, kCanvasWidth - 20, 10);
         int y = 70;
         for (const std::string& line : lines) {
@@ -175,41 +191,7 @@ void App::draw(double alpha) {
         return;
     }
 
-    // Smaller-than-playfield levels are centered; the area outside the level's own size stays
-    // the canvas background (dark), set above.
-    const Vec2 fieldOffset{
-        (kCanvasWidth - level_->size.x) / 2.0,
-        kPlayfieldOffsetY + (kPlayfieldHeight - level_->size.y) / 2.0,
-    };
-
-    DrawRectangle(static_cast<int>(fieldOffset.x), static_cast<int>(fieldOffset.y),
-                  static_cast<int>(level_->size.x), static_cast<int>(level_->size.y), DARKGRAY);
-
-    // Exit zone: a green placeholder, drawn below the cars and walls.
-    drawObb(translated(level_->exit, fieldOffset), Color{0, 180, 0, 160});
-
-    for (const Obb& wall : level_->walls) {
-        drawObb(translated(wall, fieldOffset), LIGHTGRAY);
-    }
-    for (const ParkedCar& car : level_->cars) {
-        const VehicleDimensions dims = dimensionsOf(car.type);
-        const Obb box{car.pose.pos, Vec2{dims.length / 2.0, dims.width / 2.0}, car.pose.angle};
-        const Color color = kCarColors[static_cast<std::size_t>(car.color) % kCarColors.size()];
-        drawObb(translated(box, fieldOffset), color);
-    }
-
-    const Vec2 pos{
-        prevPose_.pos.x + (currPose_.pos.x - prevPose_.pos.x) * alpha,
-        prevPose_.pos.y + (currPose_.pos.y - prevPose_.pos.y) * alpha,
-    };
-    const double angle = lerpAngle(prevPose_.angle, currPose_.angle, alpha);
-    const VehicleParams& playerParams = simulation_->params();
-    const Obb playerBox{pos, Vec2{playerParams.length / 2.0, playerParams.width / 2.0}, angle};
-    drawObb(translated(playerBox, fieldOffset), SKYBLUE);
-    drawFrontStripe(translated(playerBox, fieldOffset), RAYWHITE);
-
-    DrawText(TextFormat("Hits: %d", hitCount_), 4, 2, 10, WHITE);
-
+    active_->draw(alpha);
     canvas_.end();
 }
 
@@ -219,44 +201,46 @@ int App::run() {
     while (!quit_ && !WindowShouldClose()) {
         // Edge-triggered actions are decided once per rendered frame, regardless of how
         // many (zero, one, or more) fixed steps run below, per specs/01-fundament.md.
-        const FrameInput input = pollFrameInput();
-        if (input.quitRequested) {
-            quit_ = true;
-        }
-        if (input.toggleFullscreenRequested) {
-            // Borderless instead of exclusive: keeps the monitor's native mode, so the integer
-            // scaling stays sharp.
+        const FrameInput frameInput = pollFrameInput();
+        if (frameInput.toggleFullscreenRequested) {
+            // Borderless instead of exclusive: keeps the monitor's native mode, so the
+            // integer scaling stays sharp.
             ToggleBorderlessWindowed();
         }
-        if (input.resetRequested) {
-            resetSimulation();
-        }
 
-        double alpha;
-        if (options_.driveScript.has_value()) {
-            // Dev mode: ignore real time and live keys entirely, exactly 2 fixed steps per
-            // rendered frame, scripted input. No sub-step time to interpolate against, so
-            // render exactly at the resulting state (alpha = 1).
-            prevPose_ = currPose_;
-            update(nextScriptInput(), kFixedDt);
-            update(nextScriptInput(), kFixedDt);
-            currPose_ = simulation_.has_value() ? simulation_->state().pose : currPose_;
-            prevPose_ = currPose_;
-            alpha = 1.0;
-        } else {
-            double frameTime = GetFrameTime();
-            if (frameTime > kMaxFrameTime) {
-                frameTime = kMaxFrameTime;
+        double alpha = 1.0;
+        if (active_ != nullptr) {
+            active_->handleInput(frameInput);
+
+            if (options_.driveScript.has_value()) {
+                // Dev mode: ignore real time and live keys entirely, exactly 2 fixed steps
+                // per rendered frame, scripted input. No sub-step time to interpolate
+                // against, so render exactly at the resulting state (alpha = 1). Focus-loss
+                // pause (below) must never apply here, or automated screenshots would break.
+                active_->step(nextScriptInput(), kFixedDt);
+                active_->step(nextScriptInput(), kFixedDt);
+                alpha = 1.0;
+            } else {
+                // Focus lost: driving input counts as released and the simulation pauses
+                // (time does not run); the accumulator must not accumulate during the pause.
+                if (IsWindowFocused()) {
+                    double frameTime = GetFrameTime();
+                    if (frameTime > kMaxFrameTime) {
+                        frameTime = kMaxFrameTime;
+                    }
+                    accumulator += frameTime;
+                    const DriveInput driveInput = pollDriveInput();
+                    while (accumulator >= kFixedDt) {
+                        active_->step(driveInput, kFixedDt);
+                        accumulator -= kFixedDt;
+                    }
+                }
+                alpha = accumulator / kFixedDt;
             }
-            accumulator += frameTime;
-            const DriveInput driveInput = pollDriveInput();
-            while (accumulator >= kFixedDt) {
-                prevPose_ = currPose_;
-                update(driveInput, kFixedDt);
-                currPose_ = simulation_.has_value() ? simulation_->state().pose : currPose_;
-                accumulator -= kFixedDt;
-            }
-            alpha = accumulator / kFixedDt;
+
+            handleRequest(active_->consumeRequest());
+        } else if (frameInput.quitRequested) {
+            quit_ = true;
         }
 
         BeginDrawing();

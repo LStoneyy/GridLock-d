@@ -2,14 +2,34 @@
 
 #include <raylib.h>
 
+#include "core/viewport.hpp"
+
 namespace gridlock {
 
 FrameInput pollFrameInput() {
     FrameInput input;
-    // Esc quits the game in this phase; later phases repurpose it as "back" (see App ctor).
+    // Esc quits the game in this phase; once a menu screen exists (phase 8) it means "back"
+    // instead (see Screen's interface, which each screen is free to interpret its own way).
     input.quitRequested = IsKeyPressed(KEY_ESCAPE);
     input.toggleFullscreenRequested = IsKeyPressed(KEY_F11);
     input.resetRequested = IsKeyPressed(KEY_R);
+    input.confirmRequested = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
+    input.mouseLeftClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+
+    // GetMousePosition() is in logical window units; the viewport (and windowToCanvas) work
+    // in real framebuffer units, which differ under a non-1 content/DPI scale factor. Scale
+    // the mouse position up to framebuffer units before converting it through the viewport.
+    const int renderWidth = GetRenderWidth();
+    const int renderHeight = GetRenderHeight();
+    const int screenWidth = GetScreenWidth();
+    const int screenHeight = GetScreenHeight();
+    const double scaleX = screenWidth > 0 ? static_cast<double>(renderWidth) / screenWidth : 1.0;
+    const double scaleY = screenHeight > 0 ? static_cast<double>(renderHeight) / screenHeight : 1.0;
+
+    const Vector2 mouse = GetMousePosition();
+    const Viewport viewport = computeViewport(renderWidth, renderHeight);
+    input.mouseCanvasPos = windowToCanvas(viewport, mouse.x * scaleX, mouse.y * scaleY);
+
     return input;
 }
 

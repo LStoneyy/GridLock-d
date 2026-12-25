@@ -1,10 +1,13 @@
 #include <charconv>
+#include <cstddef>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include <raylib.h>
 
+#include "core/level_repo.hpp"
 #include "core/simulation.hpp"
 #include "game/app.hpp"
 #include "game/paths.hpp"
@@ -50,6 +53,7 @@ int main(int argc, char** argv) {
     SetTraceLogLevel(LOG_WARNING);
 
     gridlock::App::Options options;
+    std::optional<int> requestedLevel;  // 1-based, from --level; validated below
 
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg = argv[i];
@@ -81,10 +85,31 @@ int main(int argc, char** argv) {
                 return 2;
             }
             options.driveScript = std::move(script);
+        } else if (arg == "--level") {
+            int level = 0;
+            if (i + 1 >= argc || !parsePositiveInt(argv[++i], level)) {
+                std::fprintf(stderr, "error: --level expects a positive integer (1-based position in the level list)\n");
+                return 2;
+            }
+            requestedLevel = level;
+        } else if (arg == "--hud-test") {
+            options.hudTest = true;
         } else {
             std::fprintf(stderr, "error: unknown option '%.*s'\n", static_cast<int>(arg.size()), arg.data());
             return 2;
         }
+    }
+
+    // Checked before the window opens: load the levels now, once, rather than let App's own
+    // (separate) load silently clamp an out-of-range index later.
+    if (requestedLevel.has_value()) {
+        const gridlock::LevelRepo repo = gridlock::loadLevels(gridlock::resolveDataDir() / "levels");
+        if (*requestedLevel < 1 || static_cast<std::size_t>(*requestedLevel) > repo.levels.size()) {
+            std::fprintf(stderr, "error: --level %d is out of range (%zu level(s) available)\n", *requestedLevel,
+                         repo.levels.size());
+            return 2;
+        }
+        options.startLevelIndex = static_cast<std::size_t>(*requestedLevel - 1);
     }
 
     TraceLog(LOG_INFO, "Data directory: %s", gridlock::resolveDataDir().c_str());
