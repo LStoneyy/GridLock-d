@@ -36,8 +36,8 @@ void stepVehicle(VehicleState&, const DriveInput&, const VehicleParams&, double 
 - Ablauf pro Schritt: Pose integrieren → Überlappungen finden → tiefste zuerst entlang der Normalen lösen, höchstens 4 Durchläufe.
 - Bleibt danach eine Überlappung, wird die letzte freie Pose wiederhergestellt und `speed = 0` gesetzt. **Invariante:** Nach jedem Schritt ist das Auto überlappungsfrei (Toleranz 0,001 px).
 - Tempoänderung einmal pro Schritt für die tiefste Überlappung, aber nur, wenn sich das Auto entlang der Fahrtrichtung auf das Hindernis zubewegt (`speed × dot(heading, normal) < 0`). Mit `f = |dot(heading, normal)|`:
-  `speed = speed × (1 − f) − bounce`, wobei `bounce = f × 0,25 × speed`, betragsmäßig höchstens 15 px/s.
-- **Trefferzählung:** Ein Kontakt meldet ein `CollisionEvent {obstacleId, impactSpeed}`, wenn dieses Hindernis zuvor mindestens 0,3 s nicht berührt wurde. Dauerkontakt zählt einmal. Zwei Hindernisse gleichzeitig sind zwei Treffer.
+  `speed = speed × (1 − f) − bounce`, wobei `bounce = f × 0,25 × speed`, betragsmäßig höchstens 15 px/s. Das gilt nur für einen neuen Kontakt (siehe Trefferzählung). Bei anhaltendem Kontakt entfällt der Rückprall, stattdessen gilt `|speed| ≤ Höchsttempo × (1 − f)`: Frontal bleibt das Auto stehen, flach schrammt es zügig entlang.
+- **Trefferzählung:** Ein Kontakt meldet ein `CollisionEvent {obstacleId, impactSpeed}`, wenn dieses Hindernis zuvor mindestens 0,3 s nicht berührt wurde. Dauerkontakt zählt einmal; ein begonnener Kontakt gilt weiter, solange das Auto weniger als 0,1 px entfernt bleibt. Berührung ohne Überlappung beginnt keinen Kontakt. Zwei Hindernisse gleichzeitig sind zwei Treffer.
 - Die Spielfeldgrenze besteht aus vier Wänden außerhalb des Felds mit einer gemeinsamen `obstacleId`.
 - Höchsttempo 70 px/s ergibt rund 0,6 px pro Schritt. Mit mindestens 4 px dicken Wänden ist Tunneln ausgeschlossen.
 

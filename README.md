@@ -5,10 +5,20 @@ out of a tight parking lot to a marked exit; every other parked car and every
 wall is static. It is not a sliding puzzle: nothing but your own car ever
 moves.
 
-Status: phase 1 (foundation) only. There is a window with a sharp, integer-
-scaled low-resolution canvas and a fixed-step main loop, but no vehicle,
-levels, or HUD yet. See `PLAN.md` and `specs/` for the full design and the
+Status: in development. A drivable car with collisions in a test scene; levels,
+scoring and the real HUD follow. See `PLAN.md` and `specs/` for the full design and the
 remaining phases.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| W / Up | Accelerate (brakes while rolling backwards) |
+| S / Down | Reverse (brakes while rolling forwards) |
+| A, D / Left, Right | Steer; the car only turns while it is moving |
+| R | Reset |
+| F11 | Fullscreen |
+| Esc | Quit |
 
 ## Building
 

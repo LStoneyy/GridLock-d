@@ -31,6 +31,12 @@ add_library(gridlock_core STATIC
     src/core/math.hpp
     src/core/viewport.hpp
     src/core/viewport.cpp
+    src/core/vehicle.hpp
+    src/core/vehicle.cpp
+    src/core/collision.hpp
+    src/core/collision.cpp
+    src/core/simulation.hpp
+    src/core/simulation.cpp
 )
 target_include_directories(gridlock_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlock_core PRIVATE nlohmann_json::nlohmann_json)
@@ -47,6 +53,8 @@ add_executable(gridlockd
     src/game/input.cpp
     src/game/paths.hpp
     src/game/paths.cpp
+    src/game/test_scene.hpp
+    src/game/test_scene.cpp
 )
 target_include_directories(gridlockd PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlockd PRIVATE gridlock_core raylib)
@@ -66,6 +74,9 @@ if(BUILD_TESTING)
         tests/test_main.cpp
         tests/test_math.cpp
         tests/test_viewport.cpp
+        tests/test_vehicle.cpp
+        tests/test_collision.cpp
+        tests/test_simulation.cpp
     )
     target_include_directories(gridlock_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(gridlock_tests PRIVATE gridlock_core doctest::doctest)

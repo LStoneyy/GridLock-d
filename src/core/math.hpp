@@ -64,4 +64,15 @@ struct Obb {
     }
 };
 
+// Normalizes an angle (radians) into (-pi, pi].
+inline double normalizeAngle(double angle) {
+    return std::atan2(std::sin(angle), std::cos(angle));
+}
+
+// Interpolates between two angles (radians) by the shortest direction, at t in [0, 1].
+inline double lerpAngle(double from, double to, double t) {
+    double delta = normalizeAngle(to - from);
+    return from + delta * t;
+}
+
 }  // namespace gridlock

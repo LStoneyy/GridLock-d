@@ -1,9 +1,11 @@
 #include <charconv>
 #include <cstdio>
+#include <string>
 #include <string_view>
 
 #include <raylib.h>
 
+#include "core/simulation.hpp"
 #include "game/app.hpp"
 #include "game/paths.hpp"
 
@@ -67,6 +69,18 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "error: --frames expects a positive integer\n");
                 return 2;
             }
+        } else if (arg == "--drive") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "error: --drive expects a script, e.g. w:60,wa:120,-:30\n");
+                return 2;
+            }
+            std::string error;
+            auto script = gridlock::parseDriveScript(argv[++i], error);
+            if (!script.has_value()) {
+                std::fprintf(stderr, "error: --drive: %s\n", error.c_str());
+                return 2;
+            }
+            options.driveScript = std::move(script);
         } else {
             std::fprintf(stderr, "error: unknown option '%.*s'\n", static_cast<int>(arg.size()), arg.data());
             return 2;

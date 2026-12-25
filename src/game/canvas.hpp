@@ -16,9 +16,10 @@ public:
     Canvas(const Canvas&) = delete;
     Canvas& operator=(const Canvas&) = delete;
 
-    // Draws a fixed test pattern (checkerboards, border lines, solid blocks) used to verify
-    // sharp integer scaling. Non-goal for this phase: anything game-specific.
-    void drawTestPattern();
+    // Makes the canvas the active render target; raylib draw calls between this and end()
+    // land on the canvas, in canvas pixel coordinates.
+    void begin() const;
+    void end() const;
 
     // Blits the canvas onto the currently active framebuffer, centered and scaled.
     // windowWidth/windowHeight must be the real framebuffer size (GetRenderWidth/Height).

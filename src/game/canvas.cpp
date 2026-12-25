@@ -11,32 +11,11 @@ Canvas::~Canvas() {
     UnloadRenderTexture(target_);
 }
 
-void Canvas::drawTestPattern() {
+void Canvas::begin() const {
     BeginTextureMode(target_);
-    ClearBackground(DARKGRAY);
+}
 
-    // 1px border line around the whole canvas.
-    DrawRectangleLines(0, 0, kCanvasWidth, kCanvasHeight, WHITE);
-
-    // Two checkerboard areas of 1px squares, in different colour pairs.
-    constexpr int kCheckerSize = 40;
-    for (int y = 0; y < kCheckerSize; ++y) {
-        for (int x = 0; x < kCheckerSize; ++x) {
-            const bool even = (x + y) % 2 == 0;
-            DrawPixel(8 + x, 20 + y, even ? WHITE : BLACK);
-            DrawPixel(60 + x, 20 + y, even ? RED : BLUE);
-        }
-    }
-
-    // A few solid-colour blocks.
-    DrawRectangle(8, 70, 40, 20, GREEN);
-    DrawRectangle(60, 70, 40, 20, ORANGE);
-    DrawRectangle(112, 70, 40, 20, PURPLE);
-
-    // 1px lines crossing the canvas, clear of the border.
-    DrawLine(0, 110, kCanvasWidth - 1, 110, YELLOW);
-    DrawLine(200, 1, 200, kCanvasHeight - 2, YELLOW);
-
+void Canvas::end() const {
     EndTextureMode();
 }
 
