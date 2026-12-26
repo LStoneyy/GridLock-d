@@ -77,6 +77,16 @@ add_executable(gridlockd
     src/game/screens/play.cpp
     src/game/screens/result.hpp
     src/game/screens/result.cpp
+    src/game/render/palette.hpp
+    src/game/render/palette_raylib.hpp
+    src/game/render/raster.hpp
+    src/game/render/raster.cpp
+    src/game/render/sprites.hpp
+    src/game/render/sprites.cpp
+    src/game/render/effects.hpp
+    src/game/render/effects.cpp
+    src/game/render/world_raster.hpp
+    src/game/render/world_raster.cpp
     src/game/render/world.hpp
     src/game/render/world.cpp
     src/game/render/hud.hpp
@@ -118,6 +128,16 @@ if(BUILD_TESTING)
         tests/test_scoring.cpp
         tests/test_solver.cpp
         tests/test_bot.cpp
+        tests/test_sprites.cpp
+        src/game/render/palette.hpp
+        src/game/render/raster.hpp
+        src/game/render/raster.cpp
+        src/game/render/sprites.hpp
+        src/game/render/sprites.cpp
+        src/game/render/effects.hpp
+        src/game/render/effects.cpp
+        src/game/render/world_raster.hpp
+        src/game/render/world_raster.cpp
     )
     target_include_directories(gridlock_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(gridlock_tests PRIVATE gridlock_core doctest::doctest)

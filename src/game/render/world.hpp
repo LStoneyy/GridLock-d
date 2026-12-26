@@ -2,6 +2,11 @@
 
 #include "core/level.hpp"
 #include "core/math.hpp"
+#include "game/render/effects.hpp"
+#include "game/render/sprites.hpp"
+#include "game/render/world_raster.hpp"
+
+#include <raylib.h>
 
 namespace gridlock::render {
 
@@ -9,13 +14,29 @@ namespace gridlock::render {
 // hud share this constant so they always agree on where the playfield starts.
 inline constexpr double kPlayfieldOffsetY = 14.0;
 
-// Where a level's own (possibly smaller than the playfield) content is drawn: centered,
-// rounded down to a whole pixel so the level never straddles a half pixel.
-Vec2 fieldOffset(const Level& level);
+// Where a level's own (possibly smaller than the playfield) content is drawn, in canvas
+// coordinates: see world_raster.hpp's fieldOffsetInBuffer, shifted down by the HUD strip.
+inline Vec2 fieldOffset(const Level& level) { return fieldOffsetInBuffer(level) + Vec2{0.0, kPlayfieldOffsetY}; }
 
-// Draws the playfield background, exit zone, walls and parked cars for level, plus the
-// player's car at carBox (level-local coordinates; callers interpolate or freeze it
-// themselves, see game/screens/play.cpp and result.cpp).
-void drawWorld(const Level& level, const Obb& carBox);
+// Bakes level's static world once (see world_raster.hpp) and uploads it as a point-filtered
+// texture; every draw() call composites this frame's live parts (exit arrow, player car,
+// sparks) onto a CPU copy of it and re-uploads that. Owns its own GPU texture (RAII,
+// non-copyable); must be destroyed before the window closes, i.e. only ever held by a member
+// declared after App's WindowGuard (see game/app.hpp/.cpp).
+class WorldRenderer {
+public:
+    explicit WorldRenderer(const Level& level);
+    ~WorldRenderer();
+    WorldRenderer(const WorldRenderer&) = delete;
+    WorldRenderer& operator=(const WorldRenderer&) = delete;
+
+    void draw(double animTimeSeconds, const CarVisual& visual, const SparkSystem& sparks);
+
+private:
+    Level level_;
+    BakedWorld baked_;
+    Raster frame_;
+    Texture2D texture_{};
+};
 
 }  // namespace gridlock::render

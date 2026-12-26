@@ -15,6 +15,8 @@
 #include "game/input.hpp"
 #include "game/paths.hpp"
 #include "game/render/hud.hpp"
+#include "game/render/palette.hpp"
+#include "game/render/palette_raylib.hpp"
 
 namespace gridlock {
 
@@ -169,7 +171,7 @@ void App::handleRequest(ScreenRequest request) {
 
 void App::draw(double alpha) {
     canvas_.begin();
-    ClearBackground(BLACK);
+    ClearBackground(render::toRaylib(render::kBlack));
 
     if (options_.hudTest) {
         render::hud::HudState hud;
@@ -188,7 +190,7 @@ void App::draw(double alpha) {
         const std::vector<std::string> lines = wrapText(noLevelMessage_, kCanvasWidth - 20, 10);
         int y = 70;
         for (const std::string& line : lines) {
-            DrawText(line.c_str(), 10, y, 10, RAYWHITE);
+            DrawText(line.c_str(), 10, y, 10, render::toRaylib(render::kWhite));
             y += 12;
         }
         canvas_.end();

@@ -3,9 +3,13 @@
 #include <optional>
 #include <vector>
 
+#include "core/collision.hpp"
 #include "core/level.hpp"
 #include "core/session.hpp"
 #include "core/simulation.hpp"
+#include "game/render/effects.hpp"
+#include "game/render/sprites.hpp"
+#include "game/render/world.hpp"
 #include "game/screens/screen.hpp"
 
 namespace gridlock {
@@ -39,6 +43,10 @@ private:
 
     Pose prevPose_;
     Pose currPose_;
+    double prevSteer_ = 0.0;
+    double currSteer_ = 0.0;
+    bool braking_ = false;
+    bool reversing_ = false;
 
     // Seconds since the most recent hit (see render/hud.hpp's kHitFlashDuration);
     // std::nullopt once it has fully decayed.
@@ -46,6 +54,17 @@ private:
 
     std::optional<Vec2> lastMouseCanvasPos_;
     ScreenRequest pendingRequest_ = ScreenRequest::None;
+
+    // Built once from level_ (see core/level.hpp's levelObstacles) so a hit's obstacle box
+    // can be looked up to derive a spark contact point without rebuilding it every step.
+    std::vector<Obstacle> obstacles_;
+    // draw() is const (see Screen); the renderer's per-frame texture upload is a cache, not
+    // observable state, so it is mutable.
+    mutable render::WorldRenderer world_;
+    render::SparkSystem sparks_;
+    // Seconds advanced every step() regardless of phase, driving the exit arrow's animation
+    // (see render::WorldRenderer::draw); deliberately not reset by resetToStart.
+    double animTime_ = 0.0;
 };
 
 }  // namespace gridlock

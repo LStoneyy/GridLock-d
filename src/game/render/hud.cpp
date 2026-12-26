@@ -7,6 +7,8 @@
 #include <raylib.h>
 
 #include "core/viewport.hpp"
+#include "game/render/palette.hpp"
+#include "game/render/palette_raylib.hpp"
 
 namespace gridlock::render::hud {
 
@@ -23,13 +25,16 @@ constexpr int kTimeX = 170;
 constexpr int kRightMargin = 4;
 constexpr int kTextY = 2;  // (kHeight - kFontSize) / 2, rounded down.
 
-constexpr Color kBarBackground = Color{20, 20, 28, 255};
-constexpr Color kTextColor = RAYWHITE;
-constexpr Color kOverParColor = Color{235, 70, 70, 255};
-constexpr Color kFlashColorA = Color{255, 220, 60, 255};
-constexpr Color kFlashColorB = Color{235, 70, 70, 255};
-constexpr Color kPenaltyColor = Color{235, 70, 70, 255};
-constexpr Color kHoverColor = Color{80, 80, 100, 255};
+// All colours come from the one fixed palette (see render/palette.hpp); kFlashColorB,
+// kOverParColor and kPenaltyColor intentionally share kTailBright (the same "something's
+// wrong" red used for brake lights), and the hover highlight reuses kTrim.
+const Color kBarBackground = toRaylib(kFieldSurround);
+const Color kTextColor = toRaylib(kWhite);
+const Color kOverParColor = toRaylib(kTailBright);
+const Color kFlashColorA = toRaylib(kFlashYellow);
+const Color kFlashColorB = toRaylib(kTailBright);
+const Color kPenaltyColor = toRaylib(kTailBright);
+const Color kHoverColor = toRaylib(kTrim);
 
 int clampHits(int hits) { return std::min(hits, 99); }
 
@@ -62,6 +67,8 @@ bool isOverResetButton(Vec2 canvasPos) {
 
 void draw(const HudState& state) {
     DrawRectangle(0, 0, kCanvasWidth, kHeight, kBarBackground);
+    // A 1px lower edge, so the bar reads as a distinct panel rather than a flat fill.
+    DrawRectangle(0, kHeight - 1, kCanvasWidth, 1, toRaylib(kWallEdge));
 
     char buf[32];
     std::snprintf(buf, sizeof buf, "LV %02d", state.levelNumber);

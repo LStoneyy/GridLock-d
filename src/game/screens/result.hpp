@@ -4,6 +4,7 @@
 
 #include "core/level.hpp"
 #include "core/math.hpp"
+#include "game/render/world.hpp"
 #include "game/screens/screen.hpp"
 
 namespace gridlock {
@@ -43,6 +44,12 @@ private:
     ResultSummary summary_;
     std::optional<Vec2> lastMouseCanvasPos_;
     ScreenRequest pendingRequest_ = ScreenRequest::None;
+
+    // draw() is const (see Screen); the renderer's per-frame texture upload is a cache, not
+    // observable state, so it is mutable, like game/screens/play.hpp's own world_.
+    mutable render::WorldRenderer world_;
+    // Seconds advanced every step() so the exit arrow keeps animating behind the panel too.
+    double animTime_ = 0.0;
 };
 
 }  // namespace gridlock

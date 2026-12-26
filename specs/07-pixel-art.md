@@ -42,7 +42,7 @@ PNG-Pipeline, Tag/Nacht, Fahrzeugauswahl, Sound.
 - Winkelrundung: 0°, 2,4°, 2,6°, 359° und negative Winkel.
 
 ## Abnahme
-- [ ] Screenshots aller 10 Level gesichtet: Spielerauto, Ziel und Hindernisse sofort unterscheidbar, auch in Graustufen.
-- [ ] Keine Mischfarben bei 3×.
-- [ ] `gridlock-check` liefert dieselben Ergebnisse wie vor der Phase.
-- [ ] Mindestens 60 FPS auf dem Zielrechner.
+- [x] Screenshots aller 10 Level gesichtet: Spielerauto, Ziel und Hindernisse sofort unterscheidbar, auch in Graustufen.
+- [x] Keine Mischfarben bei 3×.
+- [x] `gridlock-check` liefert dieselben Ergebnisse wie vor der Phase.
+- [x] Mindestens 60 FPS auf dem Zielrechner.
