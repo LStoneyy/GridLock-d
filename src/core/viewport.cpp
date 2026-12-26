@@ -5,15 +5,16 @@
 
 namespace gridlock {
 
-Viewport computeViewport(int windowWidth, int windowHeight) {
+Viewport computeViewport(int windowWidth, int windowHeight, ScalingMode mode) {
     const double scaleX = static_cast<double>(windowWidth) / kCanvasWidth;
     const double scaleY = static_cast<double>(windowHeight) / kCanvasHeight;
-    const int scale = std::max(1, static_cast<int>(std::floor(std::min(scaleX, scaleY))));
+    const double scale =
+        mode == ScalingMode::Integer ? std::max(1.0, std::floor(std::min(scaleX, scaleY))) : std::max(0.01, std::min(scaleX, scaleY));
 
     Viewport viewport;
     viewport.scale = scale;
-    viewport.offsetX = (windowWidth - scale * kCanvasWidth) / 2;
-    viewport.offsetY = (windowHeight - scale * kCanvasHeight) / 2;
+    viewport.offsetX = (windowWidth - scale * kCanvasWidth) / 2.0;
+    viewport.offsetY = (windowHeight - scale * kCanvasHeight) / 2.0;
     return viewport;
 }
 

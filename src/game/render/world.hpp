@@ -10,12 +10,12 @@
 
 namespace gridlock::render {
 
-// Canvas pixel height of the HUD strip above the playfield (see render/hud.hpp); world and
-// hud share this constant so they always agree on where the playfield starts.
-inline constexpr double kPlayfieldOffsetY = 14.0;
+// Canvas pixel height of the HUD strip above the playfield; the same as render::hud::kHeight.
+inline constexpr double kPlayfieldOffsetY = 14.0 * kPixelsPerUnit;
 
-// Where a level's own (possibly smaller than the playfield) content is drawn, in canvas
-// coordinates: see world_raster.hpp's fieldOffsetInBuffer, shifted down by the HUD strip.
+// Where a level's own (possibly smaller than the playfield) content is drawn, in canvas pixels:
+// see world_raster.hpp's fieldOffsetInBuffer, shifted down by the HUD strip. A level position p
+// is at p * kPixelsPerUnit + fieldOffset(level) on the canvas.
 inline Vec2 fieldOffset(const Level& level) { return fieldOffsetInBuffer(level) + Vec2{0.0, kPlayfieldOffsetY}; }
 
 // Bakes level's static world once (see world_raster.hpp) and uploads it as a point-filtered

@@ -4,6 +4,7 @@
 
 #include "core/math.hpp"
 #include "core/vehicle.hpp"
+#include "core/viewport.hpp"
 
 namespace gridlock {
 
@@ -27,6 +28,8 @@ struct FrameInput {
     // PageUp/PageDown, just pressed; used by the Menu screen to flip a page.
     bool pageUpRequested = false;
     bool pageDownRequested = false;
+    // O, just pressed; the Menu's shortcut to the settings screen.
+    bool settingsRequested = false;
     // Left mouse button pressed this frame, regardless of where the cursor is.
     bool mouseLeftClicked = false;
     // Current mouse position in canvas pixel coordinates, converted through the active
@@ -35,7 +38,9 @@ struct FrameInput {
     std::optional<Vec2> mouseCanvasPos;
 };
 
-FrameInput pollFrameInput();
+// scalingMode must match whatever the Canvas is presented with this frame (see
+// game/canvas.hpp), so the mouse position is converted through the same viewport.
+FrameInput pollFrameInput(ScalingMode scalingMode = ScalingMode::Integer);
 
 // Held-key ("is down") driving input, WASD and arrow keys both mapping to the same
 // DriveInput (W/Up = throttle, S/Down = reverse, A/Left = left, D/Right = right). Polled once

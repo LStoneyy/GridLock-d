@@ -6,10 +6,9 @@
 
 namespace gridlock {
 
-FrameInput pollFrameInput() {
+FrameInput pollFrameInput(ScalingMode scalingMode) {
     FrameInput input;
-    // Esc quits the game in this phase; once a menu screen exists (phase 8) it means "back"
-    // instead (see Screen's interface, which each screen is free to interpret its own way).
+    // What Esc means (back, quit) is up to the active screen.
     input.quitRequested = IsKeyPressed(KEY_ESCAPE);
     input.toggleFullscreenRequested = IsKeyPressed(KEY_F11);
     input.resetRequested = IsKeyPressed(KEY_R);
@@ -20,6 +19,7 @@ FrameInput pollFrameInput() {
     input.moveDownRequested = IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S);
     input.pageUpRequested = IsKeyPressed(KEY_PAGE_UP);
     input.pageDownRequested = IsKeyPressed(KEY_PAGE_DOWN);
+    input.settingsRequested = IsKeyPressed(KEY_O);
     input.mouseLeftClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 
     // GetMousePosition() is in logical window units; the viewport (and windowToCanvas) work
@@ -33,7 +33,7 @@ FrameInput pollFrameInput() {
     const double scaleY = screenHeight > 0 ? static_cast<double>(renderHeight) / screenHeight : 1.0;
 
     const Vector2 mouse = GetMousePosition();
-    const Viewport viewport = computeViewport(renderWidth, renderHeight);
+    const Viewport viewport = computeViewport(renderWidth, renderHeight, scalingMode);
     input.mouseCanvasPos = windowToCanvas(viewport, mouse.x * scaleX, mouse.y * scaleY);
 
     return input;

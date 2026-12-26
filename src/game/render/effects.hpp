@@ -13,7 +13,7 @@ namespace gridlock::render {
 
 inline constexpr int kMaxSparks = 8;
 inline constexpr double kSparkLifetime = 0.3;   // seconds
-inline constexpr double kSparkSpeed = 45.0;      // px/s, constant (deterministic, no RNG)
+inline constexpr double kSparkSpeed = 45.0;      // units/s, constant (deterministic, no RNG)
 inline constexpr int kSparksPerHit = 6;
 
 struct Spark {
@@ -43,8 +43,8 @@ private:
     std::vector<Spark> sparks_;
 };
 
-// Draws every alive particle as a single opaque pixel at offset + spark.pos (both in dest
-// pixel coordinates), skipping any that would land outside dest.
+// Draws every alive particle as a small opaque square that shrinks with age. offset is where the
+// level's origin sits in dest, in pixels; spark positions are level units.
 void drawSparks(Raster& dest, const SparkSystem& system, Vec2 offset);
 
 }  // namespace gridlock::render

@@ -14,7 +14,7 @@
 namespace gridlock {
 
 // One parked (static) car in a level; placed as an Obstacle with its VehicleType's dimensions
-// (see core/vehicle.hpp's dimensionsOf). color indexes into the game's placeholder palette
+// (see core/vehicle.hpp's dimensionsOf). color indexes into the game's palette
 // (0-5); see parseLevel for the default when a level omits it.
 struct ParkedCar {
     VehicleType type = VehicleType::Sedan;
@@ -23,9 +23,9 @@ struct ParkedCar {
 };
 
 // A playable level, already fully validated (see parseLevel). All geometry is in level-local
-// coordinates: origin at the top-left corner of the level's own size, same units as
-// core/math.hpp (1 unit = 1 canvas pixel). Angles are radians (the JSON format stores
-// degrees; parseLevel converts).
+// coordinates: origin at the top-left corner of the level's own size, same (world) units as
+// core/math.hpp; see core/viewport.hpp's kPixelsPerUnit for the canvas-pixel scale. Angles are
+// radians (the JSON format stores degrees; parseLevel converts).
 struct Level {
     // The file name without its ".json" extension, e.g. "001-first-exit".
     std::string id;

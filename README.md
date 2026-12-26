@@ -20,11 +20,40 @@ See `PLAN.md` and `specs/` (German) for the full design.
 | R, or click `[R] RESET` | Restart the level |
 | Enter | Next level (on the result screen; after the last one, the menu) |
 | Esc | Back to the menu |
-| F11 | Fullscreen |
+| F11 | Switch between window and borderless fullscreen |
 
 In the menu, the arrow keys or WASD select a level, Page Up and Page Down turn
 the page, Enter or Space starts, and Esc quits. The mouse works too. All levels
 are unlocked from the beginning.
+
+Your car is the bright one with the white outline. Until you drive off, an arrow
+points at it as well.
+
+## Settings
+
+Choose `SETTINGS` below the levels, or press O in the menu.
+
+| Setting | Meaning |
+| --- | --- |
+| Display mode | Window, borderless (desktop resolution) or exclusive fullscreen |
+| Resolution | Window size, or the resolution used in fullscreen |
+| Refresh rate | Fullscreen only; otherwise the desktop decides |
+| Scaling | Pixel perfect (whole multiples of 640×360) or fill (as large as the window allows) |
+| FPS limit | 30 to 240, your display's rate, or unlimited |
+| VSync | Syncs frames to the display |
+| Show FPS | Small counter in the bottom right corner |
+
+The first three take effect with `APPLY`. A new fullscreen mode has to be
+confirmed within 10 seconds, otherwise the previous one comes back. The driving
+simulation always runs at 120 Hz, whatever the frame rate.
+
+Only modes that the system reports are offered. Under Wayland the game runs
+through XWayland, which often lists a single refresh rate per resolution; use the
+FPS limit there.
+
+Settings are stored in `$XDG_CONFIG_HOME/gridlockd/settings.json` (normally
+`~/.config/gridlockd/settings.json`). Delete the file to restore the defaults.
+`--window 1280x720` forces a window for one run.
 
 ## Scoring
 

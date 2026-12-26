@@ -7,6 +7,8 @@
 #include <sstream>
 #include <system_error>
 
+#include "core/atomic_file.hpp"
+
 #include <nlohmann/json.hpp>
 
 namespace gridlock {
@@ -73,17 +75,15 @@ Progress Progress::load(const std::filesystem::path& path) {
         }
 
         // Something is there but cannot be read: never replace it with an empty state. The type
-        // comes first, because opening a named pipe would block forever.
-        std::ifstream in;
-        if (std::filesystem::is_regular_file(path, existsEc)) in.open(path, std::ios::binary);
-        if (!in.is_open()) {
+        // is checked first (inside readRegularFile), because opening a named pipe would block
+        // forever.
+        const std::optional<std::string> content = readRegularFile(path);
+        if (!content.has_value()) {
             progress.writable_ = false;
             progress.messages_.push_back("progress: could not read " + path.string() + ", playing without saving");
             return progress;
         }
-        std::ostringstream buf;
-        buf << in.rdbuf();
-        const std::string text = buf.str();
+        const std::string text = *content;
 
         const Json root = Json::parse(text, nullptr, false);
         const bool corrupt = root.is_discarded() || !root.is_object() || !root.contains("formatVersion") ||
@@ -156,16 +156,6 @@ bool Progress::save(std::string& error) const {
     }
 
     try {
-        std::error_code ec;
-        const std::filesystem::path dir = path_.parent_path();
-        if (!dir.empty()) {
-            std::filesystem::create_directories(dir, ec);
-            if (ec && !std::filesystem::is_directory(dir)) {
-                error = "could not create " + dir.string() + ": " + ec.message();
-                return false;
-            }
-        }
-
         Json levelsObj = Json::object();
         for (const auto& [id, result] : levels_) {
             Json entry = Json::object();
@@ -184,33 +174,7 @@ bool Progress::save(std::string& error) const {
         root["formatVersion"] = kCurrentFormatVersion;
         root["levels"] = levelsObj;
 
-        std::filesystem::path temp = path_;
-        temp += ".tmp";
-        {
-            std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-            if (!out) {
-                error = "could not open " + temp.string() + " for writing";
-                return false;
-            }
-            const std::string text = root.dump(2);
-            out.write(text.data(), static_cast<std::streamsize>(text.size()));
-            out.flush();
-            if (!out) {
-                error = "could not write " + temp.string();
-                std::error_code removeEc;
-                std::filesystem::remove(temp, removeEc);
-                return false;
-            }
-        }
-
-        std::filesystem::rename(temp, path_, ec);
-        if (ec) {
-            error = "could not replace " + path_.string() + ": " + ec.message();
-            std::error_code removeEc;
-            std::filesystem::remove(temp, removeEc);
-            return false;
-        }
-        return true;
+        return writeAtomic(path_, root.dump(2), error);
     } catch (const std::exception& e) {
         error = e.what();
         return false;

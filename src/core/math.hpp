@@ -5,8 +5,9 @@
 
 namespace gridlock {
 
-// A 2D vector/point in world or canvas units (1 world unit = 1 canvas pixel, see
-// specs/01-fundament.md). double precision throughout core, matching the simulation.
+// A 2D vector/point in world (level/physics) units; see core/viewport.hpp's kPixelsPerUnit
+// for how many canvas pixels one such unit covers on screen (see specs/01-fundament.md).
+// double precision throughout core, matching the simulation.
 struct Vec2 {
     double x = 0.0;
     double y = 0.0;

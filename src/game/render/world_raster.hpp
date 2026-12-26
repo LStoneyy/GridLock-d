@@ -4,6 +4,7 @@
 
 #include "core/level.hpp"
 #include "core/math.hpp"
+#include "core/viewport.hpp"
 #include "game/render/effects.hpp"
 #include "game/render/palette.hpp"
 #include "game/render/raster.hpp"
@@ -20,8 +21,8 @@ namespace gridlock::render {
 // Buffer size: the whole playfield area (see core/level.cpp's kFieldMaxWidth/kFieldMaxHeight,
 // the largest a level is allowed to be), regardless of this level's own (possibly smaller)
 // size.
-inline constexpr int kFieldBufferWidth = 320;
-inline constexpr int kFieldBufferHeight = 166;
+inline constexpr int kFieldBufferWidth = 320 * kPixelsPerUnit;
+inline constexpr int kFieldBufferHeight = 166 * kPixelsPerUnit;
 
 // Where level's own content sits inside the kFieldBufferWidth x kFieldBufferHeight buffer:
 // centered, rounded down to a whole pixel.
@@ -34,17 +35,17 @@ struct BakedWorld {
     std::vector<bool> ground = std::vector<bool>(static_cast<std::size_t>(kFieldBufferWidth) * kFieldBufferHeight, false);
 };
 
-// Bakes everything about level that never changes while it is being played: asphalt grain,
-// parking markings, the exit zone's striped border, walls, parked cars and their shadows, and
-// (for a level smaller than the buffer) the calm surround colour and its 1px border. Pure
-// function of level: baking the same level twice gives pixel-identical output (see
-// tests/test_sprites.cpp).
+// Bakes everything about level that never changes while it is being played: asphalt, cracks,
+// parking markings, the exit zone, walls, parked cars and their shadows, and (for a level
+// smaller than the buffer) the grass and kerb around it. Pure function of level: baking the
+// same level twice gives pixel-identical output (see tests/test_sprites.cpp).
 BakedWorld bakeStaticWorld(const Level& level);
 
 // Composites this frame's live parts onto frame, which must already be a copy of
 // baked.pixels (see game/render/world.cpp): the animated exit arrow (stepped by
 // animTimeSeconds, see specs/07-pixel-art.md), the player's car (shadow, body, lights,
-// steered wheels) at visual, and every alive spark.
+// steered wheels, bright outline) at visual, the start marker while visual.waiting, and every
+// alive spark.
 void drawFrame(Raster& frame, const BakedWorld& baked, const Level& level, double animTimeSeconds,
                const CarVisual& visual, const SparkSystem& sparks);
 

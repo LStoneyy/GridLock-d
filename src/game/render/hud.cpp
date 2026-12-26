@@ -14,16 +14,16 @@ namespace gridlock::render::hud {
 
 namespace {
 
-// Left-aligned start x of each fixed column, chosen (and screenshot-verified, see
-// specs/04-spielablauf-scoring-hud.md) to comfortably fit the worst case of every column
-// before it -- "LV 100", "SCORE 1000", "HITS 99", "09:59/09:59" -- at kFontSize, with a few
-// px of gap to spare. These never move regardless of the actual content.
-constexpr int kLevelX = 4;
-constexpr int kScoreX = 50;
-constexpr int kHitsX = 118;
-constexpr int kTimeX = 170;
-constexpr int kRightMargin = 4;
-constexpr int kTextY = 2;  // (kHeight - kFontSize) / 2, rounded down.
+// Left-aligned start x of each fixed column, screenshot-verified (see --hud-test) to
+// comfortably fit the worst case of every column before it -- "LV 100", "SCORE 1000",
+// "HITS 99", "09:59/09:59" -- at kFontSize, with room to spare on the wider 640px canvas.
+// These never move regardless of the actual content.
+constexpr int kLevelX = 16;
+constexpr int kScoreX = 112;
+constexpr int kHitsX = 262;
+constexpr int kTimeX = 376;
+constexpr int kRightMargin = 16;
+constexpr int kTextY = (kHeight - kFontSize) / 2;
 
 // All colours come from the one fixed palette (see render/palette.hpp); kFlashColorB,
 // kOverParColor and kPenaltyColor intentionally share kTailBright (the same "something's
@@ -56,7 +56,7 @@ ResetButtonBounds resetButtonBounds() {
     const char* text = "[R] RESET";
     const int width = MeasureText(text, kFontSize);
     const int x = kCanvasWidth - kRightMargin - width;
-    return ResetButtonBounds{x, kTextY - 1, width, kFontSize + 2};
+    return ResetButtonBounds{x, kTextY - 2, width, kFontSize + 4};
 }
 
 bool isOverResetButton(Vec2 canvasPos) {
@@ -67,8 +67,8 @@ bool isOverResetButton(Vec2 canvasPos) {
 
 void draw(const HudState& state) {
     DrawRectangle(0, 0, kCanvasWidth, kHeight, kBarBackground);
-    // A 1px lower edge, so the bar reads as a distinct panel rather than a flat fill.
-    DrawRectangle(0, kHeight - 1, kCanvasWidth, 1, toRaylib(kWallEdge));
+    // A 2px lower edge, so the bar reads as a distinct panel rather than a flat fill.
+    DrawRectangle(0, kHeight - 2, kCanvasWidth, 2, toRaylib(kWallEdge));
 
     char buf[32];
     std::snprintf(buf, sizeof buf, "LV %02d", state.levelNumber);
@@ -94,17 +94,19 @@ void draw(const HudState& state) {
     const ResetButtonBounds reset = resetButtonBounds();
     const bool hovering = state.mouseCanvasPos.has_value() && isOverResetButton(*state.mouseCanvasPos);
     if (hovering) {
-        DrawRectangle(reset.x - 2, reset.y, reset.width + 4, reset.height, kHoverColor);
+        DrawRectangle(reset.x - 4, reset.y, reset.width + 8, reset.height, kHoverColor);
     }
     DrawText("[R] RESET", reset.x, kTextY, kFontSize, kTextColor);
 }
 
 void drawFloatingPenalty(Vec2 canvasPos, const std::string& text, double tSinceHit) {
-    const double drift = tSinceHit * 6.0;  // px, drifts upward over kHitFlashDuration
-    const int width = MeasureText(text.c_str(), kFontSize);
+    // px/s; scaled by kPixelsPerUnit so it drifts at the same visual speed relative to the
+    // (now twice as large in canvas pixels) car it floats next to.
+    const double drift = tSinceHit * 6.0 * kPixelsPerUnit;
+    const int width = MeasureText(text.c_str(), kSecondaryFontSize);
     const int x = static_cast<int>(canvasPos.x) - width / 2;
     const int y = static_cast<int>(canvasPos.y - drift);
-    DrawText(text.c_str(), x, y, kFontSize, kPenaltyColor);
+    DrawText(text.c_str(), x, y, kSecondaryFontSize, kPenaltyColor);
 }
 
 }  // namespace gridlock::render::hud

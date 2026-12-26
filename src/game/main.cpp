@@ -63,6 +63,9 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "error: --window expects WIDTHxHEIGHT, e.g. 960x540\n");
                 return 2;
             }
+            options.forceWindow = true;
+        } else if (arg == "--settings") {
+            options.startInSettings = true;
         } else if (arg == "--screenshot") {
             if (i + 1 >= argc || argv[i + 1][0] == '\0') {
                 std::fprintf(stderr, "error: --screenshot expects a file path\n");

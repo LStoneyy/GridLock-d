@@ -20,6 +20,10 @@ enum class ScreenRequest {
     // Enter/Space/a click on a cell in the Menu: start the selected level (see Menu's own
     // selectedIndex()).
     StartLevel,
+    // The Menu's own SETTINGS button/O key: switch to the SettingsScreen. Back/Esc from
+    // there requests ShowMenu again (see App, which remembers the Menu's selection across
+    // the round trip).
+    ShowSettings,
 };
 
 // One full-screen mode of the game: Menu, Play or Result. Draws into the shared Canvas (see game/canvas.hpp, game/app.hpp), which wraps

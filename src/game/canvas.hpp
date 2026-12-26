@@ -21,9 +21,10 @@ public:
     void begin() const;
     void end() const;
 
-    // Blits the canvas onto the currently active framebuffer, centered and scaled.
-    // windowWidth/windowHeight must be the real framebuffer size (GetRenderWidth/Height).
-    void present(int windowWidth, int windowHeight) const;
+    // Blits the canvas onto the currently active framebuffer, centered and scaled (see
+    // core/viewport.hpp's ScalingMode). windowWidth/windowHeight must be the real
+    // framebuffer size (GetRenderWidth/Height).
+    void present(int windowWidth, int windowHeight, ScalingMode mode = ScalingMode::Integer) const;
 
 private:
     RenderTexture2D target_;

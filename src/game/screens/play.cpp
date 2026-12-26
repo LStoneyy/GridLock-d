@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "core/viewport.hpp"
 #include "game/render/hud.hpp"
 
 namespace gridlock {
@@ -131,6 +132,7 @@ void Play::draw(double alpha) const {
     visual.steer = steer;
     visual.braking = braking_;
     visual.reversing = reversing_;
+    visual.waiting = session_.phase() == Phase::Ready;
     world_.draw(animTime_, visual, sparks_);
 
     render::hud::HudState hud;
@@ -144,11 +146,10 @@ void Play::draw(double alpha) const {
     render::hud::draw(hud);
 
     if (hitFlashSeconds_.has_value()) {
-        const Vec2 offset = render::fieldOffset(level_);
+        const Vec2 centre = pos * kPixelsPerUnit + render::fieldOffset(level_);
         // Clear of the car at any angle; below it when there is no room under the HUD.
-        const double centerY = pos.y + offset.y;
-        const bool roomAbove = centerY - 28.0 >= render::hud::kHeight;
-        const Vec2 textPos{pos.x + offset.x, roomAbove ? centerY - 24.0 : centerY + 18.0};
+        const bool roomAbove = centre.y - 56.0 >= render::hud::kHeight;
+        const Vec2 textPos{centre.x, roomAbove ? centre.y - 48.0 : centre.y + 36.0};
         char text[16];
         std::snprintf(text, sizeof text, "-%d", level_.scoring.hitPenalty);
         render::hud::drawFloatingPenalty(textPos, text, *hitFlashSeconds_);

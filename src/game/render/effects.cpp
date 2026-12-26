@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "core/viewport.hpp"
+
 namespace gridlock::render {
 
 namespace {
@@ -54,8 +56,14 @@ void SparkSystem::clear() {
 
 void drawSparks(Raster& dest, const SparkSystem& system, Vec2 offset) {
     for (const Spark& spark : system.sparks()) {
-        const Vec2 p = spark.pos + offset;
-        dest.set(static_cast<int>(std::floor(p.x)), static_cast<int>(std::floor(p.y)), spark.color);
+        const Vec2 p = spark.pos * kPixelsPerUnit + offset;
+        const int x = static_cast<int>(std::floor(p.x));
+        const int y = static_cast<int>(std::floor(p.y));
+        // Sparks shrink from 3x3 pixels to one as they burn out.
+        const int size = 3 - static_cast<int>(spark.age / kSparkLifetime * 3.0);
+        for (int dy = 0; dy < size; ++dy) {
+            for (int dx = 0; dx < size; ++dx) dest.set(x + dx, y + dy, spark.color);
+        }
     }
 }
 

@@ -19,13 +19,13 @@ void Canvas::end() const {
     EndTextureMode();
 }
 
-void Canvas::present(int windowWidth, int windowHeight) const {
-    const Viewport viewport = computeViewport(windowWidth, windowHeight);
+void Canvas::present(int windowWidth, int windowHeight, ScalingMode mode) const {
+    const Viewport viewport = computeViewport(windowWidth, windowHeight, mode);
     ClearBackground(BLACK);
 
     // Render textures are stored bottom-up; flip the source rect's height to present it
-    // right-side up. Dest size is an exact integer multiple of the source, so with point
-    // filtering every canvas pixel maps to one unblended scale x scale block on screen.
+    // right-side up. With point filtering every canvas pixel maps to one unblended, sharp
+    // (scale x scale, possibly fractional in Fit mode) block on screen.
     const Rectangle source{0.0f, 0.0f, static_cast<float>(kCanvasWidth), -static_cast<float>(kCanvasHeight)};
     const Rectangle dest{
         static_cast<float>(viewport.offsetX),

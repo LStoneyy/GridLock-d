@@ -7,6 +7,7 @@
 
 #include "core/math.hpp"
 #include "core/vehicle.hpp"
+#include "core/viewport.hpp"
 #include "game/render/effects.hpp"
 #include "game/render/palette.hpp"
 #include "game/render/raster.hpp"
@@ -48,9 +49,9 @@ TEST_CASE("every vehicle type's grid matches dimensionsOf exactly") {
     for (VehicleType type : {VehicleType::Compact, VehicleType::Sedan, VehicleType::Van, VehicleType::Truck}) {
         const VehicleDimensions dims = dimensionsOf(type);
         const std::vector<std::string>& grid = gridFor(type);
-        CHECK(static_cast<int>(grid.size()) == static_cast<int>(dims.width));
+        CHECK(static_cast<int>(grid.size()) == static_cast<int>(dims.width) * kPixelsPerUnit);
         for (const std::string& row : grid) {
-            CHECK(static_cast<int>(row.size()) == static_cast<int>(dims.length));
+            CHECK(static_cast<int>(row.size()) == static_cast<int>(dims.length) * kPixelsPerUnit);
         }
     }
 }
@@ -58,9 +59,9 @@ TEST_CASE("every vehicle type's grid matches dimensionsOf exactly") {
 TEST_CASE("the player's grid matches the Sedan's dimensions") {
     const VehicleDimensions dims = dimensionsOf(VehicleType::Sedan);
     const std::vector<std::string>& grid = playerGrid();
-    CHECK(static_cast<int>(grid.size()) == static_cast<int>(dims.width));
+    CHECK(static_cast<int>(grid.size()) == static_cast<int>(dims.width) * kPixelsPerUnit);
     for (const std::string& row : grid) {
-        CHECK(static_cast<int>(row.size()) == static_cast<int>(dims.length));
+        CHECK(static_cast<int>(row.size()) == static_cast<int>(dims.length) * kPixelsPerUnit);
     }
 }
 
@@ -77,19 +78,19 @@ TEST_CASE("every char in every grid (including the player's) is a defined sprite
     }
 }
 
-TEST_CASE("snapAngle rounds to the nearest 5 degree step") {
+TEST_CASE("snapAngle rounds to the nearest 2.5 degree step") {
     auto deg = [](double radians) { return radians * 180.0 / kPi; };
     CHECK(snapAngle(0.0) == doctest::Approx(0.0));
-    CHECK(deg(snapAngle(2.4 * kPi / 180.0)) == doctest::Approx(0.0));
-    CHECK(deg(snapAngle(2.6 * kPi / 180.0)) == doctest::Approx(5.0));
+    CHECK(deg(snapAngle(1.2 * kPi / 180.0)) == doctest::Approx(0.0));
+    CHECK(deg(snapAngle(1.3 * kPi / 180.0)) == doctest::Approx(2.5));
     CHECK(deg(snapAngle(359.0 * kPi / 180.0)) == doctest::Approx(0.0));
-    CHECK(deg(snapAngle(-2.4 * kPi / 180.0)) == doctest::Approx(0.0));
-    CHECK(deg(snapAngle(-2.6 * kPi / 180.0)) == doctest::Approx(-5.0));
+    CHECK(deg(snapAngle(-1.2 * kPi / 180.0)) == doctest::Approx(0.0));
+    CHECK(deg(snapAngle(-1.3 * kPi / 180.0)) == doctest::Approx(-2.5));
     CHECK(deg(snapAngle(-359.0 * kPi / 180.0)) == doctest::Approx(0.0));
 }
 
-TEST_CASE("palette has at most 32 entries and no duplicates") {
-    CHECK(kPalette.size() <= 32);
+TEST_CASE("palette stays within its limit and has no duplicates") {
+    CHECK(static_cast<int>(kPalette.size()) <= kMaxPaletteSize);
     std::set<std::array<std::uint8_t, 4>> seen;
     for (Rgba c : kPalette) {
         const std::array<std::uint8_t, 4> key{c.r, c.g, c.b, c.a};
@@ -99,8 +100,9 @@ TEST_CASE("palette has at most 32 entries and no duplicates") {
 
 TEST_CASE("the player's colour is none of the six parked-car colours") {
     for (const CarColor& car : kCarColors) {
-        CHECK_FALSE(kPlayerBody == car.body);
-        CHECK_FALSE(kPlayerBody == car.dark);
+        for (const Rgba own : {kPlayerColor.body, kPlayerColor.dark, kPlayerColor.shade, kPlayerColor.light}) {
+            for (const Rgba other : {car.body, car.dark, car.shade, car.light}) CHECK_FALSE(own == other);
+        }
     }
 }
 
@@ -202,6 +204,7 @@ TEST_CASE("drawFrame keeps every opaque pixel a palette colour") {
     CarVisual visual;
     visual.pose = Pose{Vec2{15.0, 10.0}, 0.3};
     visual.steer = 0.4;
+    visual.waiting = true;
     drawFrame(frame, baked, level, 1.2, visual, sparks);
     for (int y = 0; y < frame.height(); ++y) {
         for (int x = 0; x < frame.width(); ++x) {
@@ -212,8 +215,8 @@ TEST_CASE("drawFrame keeps every opaque pixel a palette colour") {
 
 TEST_CASE("a parked car is drawn whole and undistorted, whatever its position and tiny tilt") {
     Level level = makeTinyLevel();
-    level.cars[0].type = VehicleType::Compact;  // odd width
-    level.cars[0].pose = Pose{Vec2{40.3, 15.2}, 91.0 * kPi / 180.0};
+    level.cars[0].type = VehicleType::Compact;  // odd width in level units
+    level.cars[0].pose = Pose{Vec2{40.3, 15.2}, 90.8 * kPi / 180.0};
     const BakedWorld baked = bakeStaticWorld(level);
 
     const Raster sprite = buildParkedCarRaster(VehicleType::Compact, 2);
@@ -245,4 +248,30 @@ TEST_CASE("the player's car shows steering, braking and reversing") {
     visual = CarVisual{};
     visual.steer = 35.0 * kPi / 180.0;
     CHECK(buildPlayerCarRaster(visual).pixels() != idle.pixels());
+}
+
+TEST_CASE("the player's car stands out by brightness, not only by colour") {
+    const Level level = makeTinyLevel();
+    const BakedWorld baked = bakeStaticWorld(level);
+    CarVisual visual;
+    visual.pose = Pose{Vec2{20.0, 40.0}, 0.0};
+    Raster driving = baked.pixels;
+    drawFrame(driving, baked, level, 0.0, visual, SparkSystem{});
+
+    // Going outwards from the middle of each side, the first pixel off the car is the outline.
+    const Vec2 centre = visual.pose.pos * kPixelsPerUnit + fieldOffsetInBuffer(level);
+    const int x = static_cast<int>(centre.x);
+    const int y = static_cast<int>(centre.y);
+    CHECK(driving.get(x - 25, y) == kWhite);
+    CHECK(driving.get(x + 24, y) == kWhite);
+
+    // The marker is only there until the player drives off.
+    const auto yellow = [](const Raster& r) {
+        return std::count_if(r.pixels().begin(), r.pixels().end(), [](Rgba p) { return p == kFlashYellow; });
+    };
+    CHECK(yellow(driving) == 0);
+    visual.waiting = true;
+    Raster waiting = baked.pixels;
+    drawFrame(waiting, baked, level, 0.0, visual, SparkSystem{});
+    CHECK(yellow(waiting) > 50);
 }

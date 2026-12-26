@@ -47,7 +47,7 @@ struct VehicleParams {
     double coastDeceleration = 40.0;   // px/s^2, no throttle/reverse input
 };
 
-// Fixed catalogue of car sizes (length x width, in px) used for placeholder obstacle cars and
+// Fixed catalogue of car sizes (length x width, in level units) used for parked cars and
 // to size the player's own car. The player always drives a Sedan.
 enum class VehicleType { Compact, Sedan, Van, Truck };
 

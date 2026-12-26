@@ -56,46 +56,49 @@ void Result::draw(double) const {
     hud.mouseCanvasPos = lastMouseCanvasPos_;
     render::hud::draw(hud);
 
-    const int panelWidth = 180;
-    const int panelHeight = summary_.isLastLevel ? 124 : 108;
+    const int panelWidth = 320;
+    const int panelHeight = summary_.isLastLevel ? 220 : 190;
     const int panelX = (kCanvasWidth - panelWidth) / 2;
-    const int panelY = render::hud::kHeight + 18;
+    const int panelY = render::hud::kHeight + 30;
     DrawRectangle(panelX, panelY, panelWidth, panelHeight, render::toRaylib(render::kFieldSurround));
     DrawRectangleLines(panelX, panelY, panelWidth, panelHeight, render::toRaylib(render::kWhite));
 
-    const int textX = panelX + 10;
-    int y = panelY + 8;
+    const int textX = panelX + 16;
+    int y = panelY + 14;
     DrawText(summary_.level.name.c_str(), textX, y, 10, render::toRaylib(render::kWhite));
-    y += 14;
+    y += 20;
 
+    // Stars drawn at twice their native pixel size (see render/star.hpp) to stay readable.
+    constexpr int kStarScale = kPixelsPerUnit;
+    const int starSizePx = render::starPixels(render::StarSize::Large) * kStarScale;
     for (int i = 0; i < 3; ++i) {
-        render::drawStar(textX + 2 + i * 16, y + 1, render::StarSize::Large, i < summary_.stars);
+        render::drawStar(textX + 4 + i * (starSizePx + 6), y, render::StarSize::Large, i < summary_.stars, kStarScale);
     }
-    y += 16;
+    y += starSizePx + 12;
 
     char line[64];
     std::snprintf(line, sizeof line, "SCORE %d", summary_.score);
     DrawText(line, textX, y, 10, render::toRaylib(render::kWhite));
-    y += 12;
+    y += 18;
     std::snprintf(line, sizeof line, "HITS %d", summary_.hits);
     DrawText(line, textX, y, 10, render::toRaylib(render::kWhite));
-    y += 12;
+    y += 18;
     const int timeWhole = static_cast<int>(summary_.timeSeconds);
     const int parWhole = static_cast<int>(std::ceil(summary_.parTime));
     std::snprintf(line, sizeof line, "TIME %02d:%02d / %02d:%02d", timeWhole / 60, timeWhole % 60, parWhole / 60,
                   parWhole % 60);
     DrawText(line, textX, y, 10, render::toRaylib(render::kWhite));
-    y += 14;
+    y += 24;
 
     if (summary_.isLastLevel) {
         std::snprintf(line, sizeof line, "TOTAL SCORE %lld", summary_.totalScore);
         DrawText(line, textX, y, 10, render::toRaylib(render::kFlashYellow));
-        y += 14;
+        y += 22;
         DrawText("ENTER MENU    R RETRY", textX, y, 10, render::toRaylib(render::kWhite));
     } else {
         DrawText("ENTER NEXT    R RETRY", textX, y, 10, render::toRaylib(render::kWhite));
     }
-    y += 12;
+    y += 18;
     DrawText("ESC MENU", textX, y, 10, render::toRaylib(render::kWhite));
 }
 

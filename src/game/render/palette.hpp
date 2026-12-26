@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 // Raylib-free: the game's one fixed colour palette. Every pixel any rendering code produces
@@ -26,55 +27,76 @@ struct Rgba {
 
 inline constexpr Rgba kTransparent{0, 0, 0, 0};
 
-// Neutral/functional colours, reused across world, HUD and every vehicle's trim/glass/lights
-// so the whole palette stays well under the 32-colour budget.
-inline constexpr Rgba kBlack{12, 12, 14, 255};              // letterbox border, tyres
+// Neutral/functional colours, reused across world, HUD and every vehicle's trim/glass/lights.
+inline constexpr Rgba kBlack{12, 12, 14, 255};               // letterbox border, tyres
 inline constexpr Rgba kAsphalt{58, 58, 64, 255};             // road base
-inline constexpr Rgba kAsphaltGrain{50, 50, 56, 255};        // road grain speckle + cast shadows
-inline constexpr Rgba kFieldSurround{24, 24, 32, 255};       // area around a smaller-than-field level; HUD bar bg
-inline constexpr Rgba kWallTop{152, 152, 160, 255};          // lit top face of walls; parking lines
-inline constexpr Rgba kWallEdge{40, 40, 46, 255};            // dark wall collision edge; exit stripe dark half
-inline constexpr Rgba kTrim{112, 112, 120, 255};             // window trim/bumpers/seams; hover highlight
-inline constexpr Rgba kGlass{150, 185, 205, 255};            // windscreen/windows
-inline constexpr Rgba kWhite{235, 235, 230, 255};            // HUD text; headlights/reverse light; exit stripe light
-inline constexpr Rgba kTailDim{110, 35, 35, 255};            // tail light lens, off
+inline constexpr Rgba kAsphaltGrain{50, 50, 56, 255};        // road grain, worn patches, cracks
+inline constexpr Rgba kAsphaltLight{67, 67, 73, 255};        // road grain
+inline constexpr Rgba kGrass{40, 53, 42, 255};               // around a smaller-than-field level
+inline constexpr Rgba kGrassDark{34, 45, 36, 255};
+inline constexpr Rgba kGrassLight{54, 71, 52, 255};
+inline constexpr Rgba kFieldSurround{24, 24, 32, 255};       // HUD bar, panels
+inline constexpr Rgba kWallTop{152, 152, 160, 255};          // top face of walls
+inline constexpr Rgba kWallLight{186, 186, 192, 255};        // lit wall edge, kerb
+inline constexpr Rgba kWallEdge{38, 38, 44, 255};            // dark wall edge, shadows, exit stripe dark half
+inline constexpr Rgba kTrim{112, 112, 120, 255};             // seams, secondary text
+inline constexpr Rgba kLinePaint{168, 168, 164, 255};        // parking lines
+inline constexpr Rgba kGlass{127, 166, 191, 255};
+inline constexpr Rgba kGlassDark{44, 59, 76, 255};
+inline constexpr Rgba kGlassLight{196, 223, 236, 255};
+inline constexpr Rgba kWhite{235, 235, 230, 255};            // text, reversing light, player outline
+inline constexpr Rgba kHeadlight{244, 239, 208, 255};
+inline constexpr Rgba kTailDim{140, 42, 42, 255};            // tail light, off
 inline constexpr Rgba kTailBright{235, 70, 70, 255};         // brake light; HUD over-par/penalty/flash text
-inline constexpr Rgba kFlashYellow{255, 210, 60, 255};       // HUD hit-flash alternate colour; bright spark
-inline constexpr Rgba kExitTint{26, 58, 42, 255};            // exit zone ground tint
+inline constexpr Rgba kFlashYellow{255, 210, 60, 255};       // hit flash, stars, sparks, start marker
+inline constexpr Rgba kExitTint{26, 58, 42, 255};            // exit zone ground
+inline constexpr Rgba kExitStripe{34, 76, 54, 255};          // exit zone hatching
+inline constexpr Rgba kCargo{194, 194, 192, 255};            // cargo box of the truck
+inline constexpr Rgba kCargoSeam{141, 141, 144, 255};
+inline constexpr Rgba kCargoLight{220, 220, 216, 255};
 
-// The six parked-car body colours (indexed by ParkedCar::color, see core/level.hpp) plus
-// their shaded (dark) variant, used for the body/bodyDark sprite roles (see sprites.hpp).
-// None of these equals kPlayerBody, so the player's car is never confused with a parked one.
+// The paint of one car. The parked cars (indexed by ParkedCar::color, see core/level.hpp) are
+// muted on purpose, so that the player's car is the only vivid thing on the lot.
 struct CarColor {
     Rgba body;
     Rgba dark;
+    Rgba shade;
+    Rgba light;
 };
 
 inline constexpr std::array<CarColor, 6> kCarColors = {{
-    {{190, 60, 55, 255}, {110, 35, 32, 255}},    // red
-    {{215, 120, 40, 255}, {130, 70, 25, 255}},   // orange
-    {{210, 175, 55, 255}, {130, 105, 30, 255}},  // gold
-    {{70, 140, 80, 255}, {40, 85, 48, 255}},     // green
-    {{70, 110, 170, 255}, {42, 66, 104, 255}},   // blue
-    {{130, 90, 160, 255}, {78, 54, 98, 255}},    // purple
+    {{168, 72, 63, 255}, {92, 39, 35, 255}, {130, 56, 49, 255}, {201, 108, 94, 255}},       // brick red
+    {{181, 138, 90, 255}, {100, 73, 46, 255}, {141, 106, 68, 255}, {211, 173, 124, 255}},   // sand
+    {{169, 173, 179, 255}, {91, 95, 102, 255}, {130, 134, 141, 255}, {205, 209, 214, 255}}, // silver
+    {{92, 127, 94, 255}, {47, 69, 50, 255}, {70, 98, 72, 255}, {127, 163, 129, 255}},       // sage green
+    {{79, 111, 154, 255}, {41, 60, 87, 255}, {60, 86, 121, 255}, {118, 149, 189, 255}},     // steel blue
+    {{122, 95, 134, 255}, {66, 50, 74, 255}, {94, 73, 104, 255}, {155, 128, 168, 255}},     // plum
 }};
 
-// The player's own unique colour (teal), never used by a parked car, plus a light shade used
-// only for its roof pattern (see sprites.hpp), so it reads as the player car even in
-// greyscale or colour-blind play.
-inline constexpr Rgba kPlayerBody{60, 180, 185, 255};
-inline constexpr Rgba kPlayerDark{35, 110, 112, 255};
-inline constexpr Rgba kPlayerLight{200, 245, 245, 255};
+inline constexpr CarColor kPlayerColor{
+    {34, 201, 214, 255}, {11, 95, 107, 255}, {23, 148, 161, 255}, {127, 240, 245, 255}};
+inline constexpr Rgba kPlayerStripe{242, 251, 251, 255};
 
-// Every opaque colour used anywhere, for the "at most 32, no duplicates" check (see
-// tests/test_sprites.cpp). Keep this in sync when adding a colour above.
-inline constexpr std::array<Rgba, 13 + 6 * 2 + 3> kPalette = {{
-    kBlack, kAsphalt, kAsphaltGrain, kFieldSurround, kWallTop, kWallEdge, kTrim, kGlass, kWhite,
-    kTailDim, kTailBright, kFlashYellow, kExitTint,
-    kCarColors[0].body, kCarColors[0].dark, kCarColors[1].body, kCarColors[1].dark,
-    kCarColors[2].body, kCarColors[2].dark, kCarColors[3].body, kCarColors[3].dark,
-    kCarColors[4].body, kCarColors[4].dark, kCarColors[5].body, kCarColors[5].dark,
-    kPlayerBody, kPlayerDark, kPlayerLight,
-}};
+// Every opaque colour used anywhere, for the size and duplicate check in tests/test_sprites.cpp.
+// Keep this in sync when adding a colour above.
+inline constexpr int kMaxPaletteSize = 64;
+inline constexpr auto kPalette = [] {
+    constexpr std::array kShared = {
+        kBlack, kAsphalt, kAsphaltGrain, kAsphaltLight, kGrass, kGrassDark, kGrassLight, kFieldSurround,
+        kWallTop, kWallLight, kWallEdge, kTrim, kLinePaint, kGlass, kGlassDark, kGlassLight, kWhite,
+        kHeadlight, kTailDim, kTailBright, kFlashYellow, kExitTint, kExitStripe, kCargo, kCargoSeam,
+        kCargoLight, kPlayerColor.body, kPlayerColor.dark, kPlayerColor.shade, kPlayerColor.light, kPlayerStripe,
+    };
+    std::array<Rgba, kShared.size() + kCarColors.size() * 4> all{};
+    std::size_t n = 0;
+    for (const Rgba& c : kShared) all[n++] = c;
+    for (const CarColor& c : kCarColors) {
+        all[n++] = c.body;
+        all[n++] = c.dark;
+        all[n++] = c.shade;
+        all[n++] = c.light;
+    }
+    return all;
+}();
 
 }  // namespace gridlock::render

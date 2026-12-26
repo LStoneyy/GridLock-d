@@ -51,6 +51,12 @@ add_library(gridlock_core STATIC
     src/core/bot.cpp
     src/core/progress.hpp
     src/core/progress.cpp
+    src/core/atomic_file.hpp
+    src/core/atomic_file.cpp
+    src/core/settings.hpp
+    src/core/settings.cpp
+    src/core/display_options.hpp
+    src/core/display_options.cpp
     src/core/level_grid.hpp
     src/core/level_grid.cpp
 )
@@ -76,6 +82,8 @@ add_executable(gridlockd
     src/game/input.cpp
     src/game/paths.hpp
     src/game/paths.cpp
+    src/game/display.hpp
+    src/game/display.cpp
     src/game/screens/screen.hpp
     src/game/screens/menu.hpp
     src/game/screens/menu.cpp
@@ -83,6 +91,8 @@ add_executable(gridlockd
     src/game/screens/play.cpp
     src/game/screens/result.hpp
     src/game/screens/result.cpp
+    src/game/screens/settings_screen.hpp
+    src/game/screens/settings_screen.cpp
     src/game/render/palette.hpp
     src/game/render/palette_raylib.hpp
     src/game/render/raster.hpp
@@ -100,7 +110,7 @@ add_executable(gridlockd
     src/game/render/star.hpp
     src/game/render/star.cpp
 )
-target_include_directories(gridlockd PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(gridlockd PRIVATE ${CMAKE_SOURCE_DIR}/src ${raylib_SOURCE_DIR}/src/external/glfw/include)
 target_link_libraries(gridlockd PRIVATE gridlock_core raylib)
 gridlock_apply_target_options(gridlockd)
 
@@ -138,6 +148,8 @@ if(BUILD_TESTING)
         tests/test_bot.cpp
         tests/test_sprites.cpp
         tests/test_progress.cpp
+        tests/test_settings.cpp
+        tests/test_display_options.cpp
         tests/test_level_grid.cpp
         src/game/render/palette.hpp
         src/game/render/raster.hpp

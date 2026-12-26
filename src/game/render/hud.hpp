@@ -7,8 +7,12 @@
 
 namespace gridlock::render::hud {
 
-inline constexpr int kHeight = 14;
-inline constexpr int kFontSize = 10;
+inline constexpr int kHeight = 28;
+// Only two sizes are used anywhere in the game (the default font is a 10px pixel font):
+// kFontSize for primary readouts (the HUD's own numbers), kSecondaryFontSize for everything
+// else (hints, panel body text, the floating penalty).
+inline constexpr int kFontSize = 20;
+inline constexpr int kSecondaryFontSize = 10;
 // How long HITS keeps blinking and the floating penalty text stays visible after a hit.
 inline constexpr double kHitFlashDuration = 0.6;
 

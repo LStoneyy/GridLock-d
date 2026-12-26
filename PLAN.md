@@ -25,7 +25,7 @@ Abhängigkeiten werden auf Version **und** SHA-256 festgenagelt (Werte in [Spec 
 
 1. **Simulation ohne raylib.** Physik, Kollision, Level und Scoring liegen in `gridlock_core` und sind ohne Fenster testbar. Spiel, Tests und Level-Prüfer benutzen denselben Code.
 2. **Fester Zeitschritt, 120 Hz.** Deterministisch und unabhängig von der Bildrate; das Rendering interpoliert.
-3. **1 Welteinheit = 1 Canvas-Pixel.** Canvas 320×180: oben 14 px HUD, darunter 320×166 Spielfeld.
+3. **1 Welteinheit = 1 Canvas-Pixel.** Canvas 320×180: oben 14 px HUD, darunter 320×166 Spielfeld. *Seit Phase 9: Canvas 640×360, 1 Welteinheit = 2 Canvas-Pixel.*
 4. **Eigene Physik statt Engine.** Kinematisches Einspurmodell plus OBB-Kollision (SAT). Für ein bewegtes Objekt genügt das.
 5. **Ein Level = eine JSON-Datei.** Neues Level: Datei in `data/levels/` ablegen, kein Code, kein Manifest.
 6. **Fairness wird geprüft.** Ein Solver sucht für jedes Level einen Weg mit Sicherheitsabstand, ein Bot fährt ihn mit normalen Tasteneingaben in der echten Physik.
@@ -87,6 +87,7 @@ Abhängigkeitsrichtung: `game` und `tools` → `core`. `core` kennt weder raylib
 | 6 | [10 Level](specs/06-level-inhalte.md) | 10 geprüfte Level, **Prototyp spielbar** | 4, 5 |
 | 7 | [Pixel-Art](specs/07-pixel-art.md) | Endgültige Optik statt Platzhalterformen | 4 |
 | 8 | [Menü, Fortschritt & Paket](specs/08-menue-fortschritt-paket.md) | Levelauswahl, Spielstand, Installation | 6, 7 |
+| 9 | [Feinere Grafik & Einstellungen](specs/09-grafik-einstellungen.md) | 640×360, neue Fahrzeuge, Kennzeichnung des eigenen Autos, Anzeige-Einstellungen | 7, 8 |
 
 Jede Phase endet mit grünem Build ohne Warnungen im eigenen Code, grünen Tests, geprüftem Diff und einem startbaren Spiel.
 
