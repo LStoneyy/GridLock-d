@@ -61,4 +61,4 @@ Leveldateien, Punkte, Drift, Schadensmodell, bewegliche Hindernisse.
 ## Abnahme
 - [ ] Alle Tests grün, auch mit Sanitizern.
 - [ ] Testszene fahrbar mit WASD und Pfeilen.
-- [ ] **Spieltest durch den Nutzer:** Fahrgefühl freigegeben, bevor Phase 6 Level baut.
+- [x] **Spieltest durch den Nutzer:** Fahrgefühl freigegeben, bevor Phase 6 Level baut.

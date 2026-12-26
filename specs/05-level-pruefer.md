@@ -50,6 +50,6 @@ Beweisbar optimale Wege, Levelgenerator, Hinweise im Spiel.
 - Zwei Läufe liefern dasselbe Ergebnis.
 
 ## Abnahme
-- [ ] `gridlock-check data/levels` läuft als CTest.
-- [ ] Release-Build: Solver je Level unter 2 s, Bot je Level unter 30 s.
-- [ ] Kurzanleitung „Level hinzufügen und prüfen“ in der README.
+- [x] `gridlock-check data/levels` läuft als CTest.
+- [x] Release-Build: Solver je Level unter 2 s, Bot je Level unter 30 s.
+- [x] Kurzanleitung „Level hinzufügen und prüfen“ in der README.

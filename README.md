@@ -111,6 +111,31 @@ restart the game; there is no list to update and nothing to rebuild.
 
 Invalid files are skipped, with the reason printed to stderr.
 
+### Adding and checking a level
+
+After dropping in a new `data/levels/NNN-slug.json` file, check it with the
+`gridlock-check` tool (built alongside `gridlockd`): it validates the file,
+runs the solver to make sure a path to the exit exists with a reserve margin,
+and then drives that path through a real session with a simple bot to make
+sure it is actually reachable with 0 collisions using normal key presses.
+
+```sh
+./build/release/gridlock-check data/levels/050-my-level.json
+# or check every level at once:
+./build/release/gridlock-check data/levels
+```
+
+A passing level prints one `OK` line with its path length, direction changes,
+estimated time, bot time, expanded search nodes, solver time, and the level's
+`parTime` next to the recommended par time (`actual/recommended`, see
+`specs/06-level-inhalte.md`). A failing level prints `FAIL` plus the reason
+(e.g. no path found, or a collision during the bot's drive-through) on an
+indented line below it. `--no-bot` skips the (slower) bot check; `--json`
+prints the same data as one JSON document instead. Exit code 0 means every
+given level passed, 1 means at least one failed, 2 means the command itself
+was called incorrectly. `gridlock-check data/levels` also runs as part of
+`ctest`.
+
 ## Wayland
 
 The game currently only requests an X11 window (raylib's bundled GLFW is built

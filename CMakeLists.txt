@@ -45,10 +45,21 @@ add_library(gridlock_core STATIC
     src/core/level.cpp
     src/core/level_repo.hpp
     src/core/level_repo.cpp
+    src/core/solver.hpp
+    src/core/solver.cpp
+    src/core/bot.hpp
+    src/core/bot.cpp
 )
 target_include_directories(gridlock_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlock_core PRIVATE nlohmann_json::nlohmann_json)
 gridlock_apply_target_options(gridlock_core)
+
+# The solver/bot are O(expanded nodes); under the debug preset's sanitizers that is slow
+# enough to risk the level_check CTest's timeout, so they always get -O2 there regardless of
+# CMAKE_BUILD_TYPE (the rest of gridlock_core keeps full sanitizer-friendly -O0/-Og).
+if(GRIDLOCK_SANITIZE)
+    set_source_files_properties(src/core/solver.cpp src/core/bot.cpp PROPERTIES COMPILE_OPTIONS "-O2")
+endif()
 
 # gridlockd: the game itself, with raylib for window/input/rendering.
 add_executable(gridlockd
@@ -84,6 +95,15 @@ add_custom_command(TARGET gridlockd POST_BUILD
     COMMENT "Linking data/ next to gridlockd"
 )
 
+# gridlock-check: the level checker CLI (phase 5), deliberately without raylib. nlohmann/json
+# is only needed for its own --json output, so it is linked here, not into gridlock_core.
+add_executable(gridlock-check
+    src/tools/level_check.cpp
+)
+target_include_directories(gridlock-check PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(gridlock-check PRIVATE gridlock_core nlohmann_json::nlohmann_json)
+gridlock_apply_target_options(gridlock-check)
+
 if(BUILD_TESTING)
     add_executable(gridlock_tests
         tests/test_main.cpp
@@ -96,10 +116,25 @@ if(BUILD_TESTING)
         tests/test_level_repo.cpp
         tests/test_session.cpp
         tests/test_scoring.cpp
+        tests/test_solver.cpp
+        tests/test_bot.cpp
     )
     target_include_directories(gridlock_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(gridlock_tests PRIVATE gridlock_core doctest::doctest)
     gridlock_apply_target_options(gridlock_tests)
 
     add_test(NAME gridlock_tests COMMAND gridlock_tests)
+
+    # Runs the checker on every shipped level; generous timeout since the debug preset's
+    # sanitizers (solver.cpp/bot.cpp are exempted above, but obstacle/collision code is not)
+    # can still be considerably slower than release.
+    add_test(NAME level_check COMMAND $<TARGET_FILE:gridlock-check> ${CMAKE_SOURCE_DIR}/data/levels)
+    set_tests_properties(level_check PROPERTIES TIMEOUT 600)
+
+    # Exit codes of the CLI: 2 for wrong usage, 1 for a bad level, also with --json and a file
+    # name that is not valid UTF-8 (\\377 is an octal escape for printf).
+    add_test(NAME level_check_usage COMMAND sh -c
+        "\"$1\"; test $? -eq 2 && { \"$1\" --bogus x; test $? -eq 2; }" sh $<TARGET_FILE:gridlock-check>)
+    add_test(NAME level_check_bad_name COMMAND sh -c
+        "\"$1\" --json \"$(printf 'missing-\\377.json')\"; test $? -eq 1" sh $<TARGET_FILE:gridlock-check>)
 endif()
