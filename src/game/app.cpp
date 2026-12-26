@@ -1,6 +1,7 @@
 #include "game/app.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <sstream>
@@ -72,7 +73,8 @@ App::WindowGuard::WindowGuard(int width, int height) {
     // Upper bound for drivers that ignore the vsync hint.
     SetTargetFPS(240);
     SetWindowMinSize(kCanvasWidth, kCanvasHeight);
-    // Esc quits in this phase (see FrameInput); once a menu screen exists, it means "back".
+    // Esc never closes the window directly; it is each screen's own FrameInput::quitRequested
+    // to interpret (Quit in the Menu, ShowMenu from Play/Result, see ScreenRequest).
     SetExitKey(KEY_NULL);
 }
 
@@ -89,9 +91,23 @@ App::App(Options options) : options_(std::move(options)), window_(options_.windo
 
     if (!repo.levels.empty()) {
         levels_ = std::move(repo.levels);
-        bestScore_.assign(levels_.size(), 0);
-        const std::size_t startIndex = std::min(options_.startLevelIndex, levels_.size() - 1);
-        startLevel(startIndex);
+
+        progressPath_ = defaultProgressPath();
+        if (progressPath_.has_value()) {
+            progress_ = Progress::load(*progressPath_);
+            for (const std::string& message : progress_.messages()) {
+                std::fprintf(stderr, "%s\n", message.c_str());
+            }
+        } else {
+            std::fprintf(stderr, "progress: no usable XDG_DATA_HOME or HOME; playing without saving progress\n");
+        }
+
+        if (options_.startLevelIndex.has_value()) {
+            const std::size_t startIndex = std::min(*options_.startLevelIndex, levels_.size() - 1);
+            startLevel(startIndex);
+        } else {
+            showMenu(firstUnfinishedLevel());
+        }
     } else {
         noLevelMessage_ = "No valid level found. Checked: " + levelsDir.string();
     }
@@ -99,11 +115,26 @@ App::App(Options options) : options_(std::move(options)), window_(options_.windo
 
 App::~App() = default;
 
+std::size_t App::firstUnfinishedLevel() const {
+    for (std::size_t i = 0; i < levels_.size(); ++i) {
+        if (!progress_.best(levels_[i].id).has_value()) return i;
+    }
+    return 0;
+}
+
 void App::startLevel(std::size_t index) {
     currentLevelIndex_ = index;
     play_.emplace(levels_[index], static_cast<int>(index) + 1, static_cast<int>(levels_.size()));
+    menu_.reset();
     result_.reset();
     active_ = &*play_;
+}
+
+void App::showMenu(std::size_t initialIndex) {
+    menu_.emplace(levels_, progress_, initialIndex);
+    play_.reset();
+    result_.reset();
+    active_ = &*menu_;
 }
 
 DriveInput App::nextScriptInput() {
@@ -131,9 +162,25 @@ void App::handleRequest(ScreenRequest request) {
             break;
         case ScreenRequest::ShowResult: {
             const Session& session = play_->session();
-            bestScore_[currentLevelIndex_] = std::max(bestScore_[currentLevelIndex_], session.score());
+
+            LevelResult runResult;
+            runResult.score = session.score();
+            runResult.stars = session.stars();
+            runResult.hits = session.hits();
+            runResult.timeMs = std::llround(session.timeSeconds() * 1000.0);
+            progress_.record(session.level().id, runResult);
+            if (progressPath_.has_value()) {
+                std::string error;
+                if (!progress_.save(error)) {
+                    std::fprintf(stderr, "progress: could not save %s: %s\n", progressPath_->string().c_str(),
+                                 error.c_str());
+                }
+            }
+
             long long totalScore = 0;
-            for (int s : bestScore_) totalScore += s;
+            for (const Level& level : levels_) {
+                if (const auto best = progress_.best(level.id)) totalScore += best->score;
+            }
 
             const VehicleDimensions dims = dimensionsOf(VehicleType::Sedan);
             const Obb carBox{session.vehicle().pose.pos, Vec2{dims.length / 2.0, dims.width / 2.0},
@@ -153,6 +200,7 @@ void App::handleRequest(ScreenRequest request) {
             summary.isLastLevel = currentLevelIndex_ + 1 == levels_.size();
 
             result_.emplace(std::move(summary));
+            menu_.reset();
             active_ = &*result_;
             break;
         }
@@ -162,9 +210,11 @@ void App::handleRequest(ScreenRequest request) {
         case ScreenRequest::RetryLevel:
             startLevel(currentLevelIndex_);
             break;
-        case ScreenRequest::RestartRun:
-            std::fill(bestScore_.begin(), bestScore_.end(), 0);
-            startLevel(0);
+        case ScreenRequest::ShowMenu:
+            showMenu(currentLevelIndex_);
+            break;
+        case ScreenRequest::StartLevel:
+            startLevel(menu_->selectedIndex());
             break;
     }
 }

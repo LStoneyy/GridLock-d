@@ -9,7 +9,7 @@ Ein baubares Projekt mit Fenster, scharf skaliertem Low-Res-Canvas, festem Zeits
 ## Anforderungen
 
 ### Build
-- CMake ≥ 3.24, C++20, Presets `debug` (mit ASan/UBSan) und `release`.
+- CMake ≥ 3.28, C++20, Presets `debug` (mit ASan/UBSan) und `release`.
 - Targets: `gridlock_core` (statisch, ohne raylib), `gridlockd` (Spiel), `gridlock_tests`.
 - Eigener Code mit `-Wall -Wextra -Wpedantic`; Warnungen aus Abhängigkeiten zählen nicht.
 - Abhängigkeiten über `FetchContent` mit `URL_HASH`; doctest nur bei `BUILD_TESTING`:

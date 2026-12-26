@@ -62,7 +62,7 @@ void Play::handleInput(const FrameInput& input) {
     lastMouseCanvasPos_ = input.mouseCanvasPos;
 
     if (input.quitRequested) {
-        pendingRequest_ = ScreenRequest::Quit;
+        pendingRequest_ = ScreenRequest::ShowMenu;
         return;
     }
 

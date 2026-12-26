@@ -6,20 +6,23 @@
 namespace gridlock {
 
 // What the active Screen asks the App to do after one frame (see App::run); None means
-// "stay on this screen". A Menu screen (phase 8) only needs to add cases here (and in
-// App's switch), not change the Screen interface itself: what Esc/Enter/R mean is entirely
-// up to each screen's own handleInput.
+// "stay on this screen". What Esc/Enter/R mean is
+// entirely up to each screen's own handleInput.
 enum class ScreenRequest {
     None,
     Quit,
     ShowResult,
     NextLevel,
     RetryLevel,
-    RestartRun,
+    // Esc from Play or Result, or Enter on the Result screen of the last level: back to the
+    // level-select Menu.
+    ShowMenu,
+    // Enter/Space/a click on a cell in the Menu: start the selected level (see Menu's own
+    // selectedIndex()).
+    StartLevel,
 };
 
-// One full-screen mode of the game (currently Play and Result; a Menu screen follows in
-// phase 8). Draws into the shared Canvas (see game/canvas.hpp, game/app.hpp), which wraps
+// One full-screen mode of the game: Menu, Play or Result. Draws into the shared Canvas (see game/canvas.hpp, game/app.hpp), which wraps
 // each draw() call in its own begin()/end().
 class Screen {
 public:

@@ -1,21 +1,24 @@
 #pragma once
 
 #include <cstddef>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "core/level.hpp"
+#include "core/progress.hpp"
 #include "core/simulation.hpp"
 #include "game/canvas.hpp"
+#include "game/screens/menu.hpp"
 #include "game/screens/play.hpp"
 #include "game/screens/result.hpp"
 #include "game/screens/screen.hpp"
 
 namespace gridlock {
 
-// Owns the window, the canvas, the loaded levels, the active Screen (Play or Result) and the
-// fixed-step accumulator loop.
+// Owns the window, the canvas, the loaded levels, progress, the active Screen (Menu, Play or
+// Result) and the fixed-step accumulator loop.
 class App {
 public:
     struct Options {
@@ -33,8 +36,9 @@ public:
         // DriveInput{} (nothing held) for the rest of the run.
         std::optional<std::vector<DriveScriptStep>> driveScript;
         // --level N (1-based position in the loaded level list); already validated by
-        // main.cpp before the window opens.
-        std::size_t startLevelIndex = 0;
+        // main.cpp before the window opens. Set means "start that level directly, skip the
+        // menu"; unset means "start in the Menu" (see App::App).
+        std::optional<std::size_t> startLevelIndex;
         // Dev option (--hud-test): render only the HUD, with the extreme values LV 100,
         // SCORE 1000, HITS 99, 09:59/09:59, for a screenshot check (see
         // game/render/hud.hpp); otherwise behaves like a normal run (including
@@ -47,8 +51,9 @@ public:
     App(const App&) = delete;
     App& operator=(const App&) = delete;
 
-    // Runs the main loop until the window is closed, Esc is pressed, or (dev option) the
-    // requested screenshot has been taken. Returns the process exit code.
+    // Runs the main loop until the window is closed, Esc is pressed (in the Menu; Esc in Play
+    // or Result returns to the Menu instead), or (dev option) the requested screenshot has
+    // been taken. Returns the process exit code.
     int run();
 
 private:
@@ -67,8 +72,17 @@ private:
     // or the active screen's draw(alpha).
     void draw(double alpha);
 
-    // Builds a fresh Play screen for levels_[index] and makes it active.
+    // Builds a fresh Play screen for levels_[index] and makes it active; drops any Menu or
+    // Result screen that was active (see the "object lifetimes" note in the phase 8 spec).
     void startLevel(std::size_t index);
+
+    // Builds a fresh Menu screen (preselecting initialIndex) and makes it active; drops any
+    // Play or Result screen that was active.
+    void showMenu(std::size_t initialIndex);
+
+    // The first level with no stored Progress result, or 0 if every loaded level has one (or
+    // there are no levels); used to preselect the Menu on a cold start (see App::App).
+    std::size_t firstUnfinishedLevel() const;
 
     // Acts on the active screen's consumeRequest() for this frame: switches screens, quits,
     // or does nothing (ScreenRequest::None).
@@ -88,11 +102,14 @@ private:
     // noLevelMessage_ set instead, and active_ left null) if no level was valid.
     std::vector<Level> levels_;
     std::size_t currentLevelIndex_ = 0;
-    // Best score reached so far this run on each level in levels_, for the final summary
-    // panel after the last level (see ResultSummary::totalScore).
-    std::vector<int> bestScore_;
     std::string noLevelMessage_;
 
+    // Loaded once at construction (see core/progress.hpp); std::nullopt when no usable
+    // XDG_DATA_HOME/HOME was found, in which case the game plays on without saving.
+    Progress progress_;
+    std::optional<std::filesystem::path> progressPath_;
+
+    std::optional<Menu> menu_;
     std::optional<Play> play_;
     std::optional<Result> result_;
     Screen* active_ = nullptr;

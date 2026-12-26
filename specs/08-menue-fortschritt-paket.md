@@ -41,7 +41,7 @@ Flatpak, AppImage, AUR, Einstellungsmenü, Cloud-Speicherstände.
 - Seitenberechnung bei 0, 1, 20, 21 und 300 Leveln.
 
 ## Abnahme
-- [ ] Installation in ein leeres Präfix startet von beliebigem Arbeitsverzeichnis.
-- [ ] Archiv entpackt und gestartet, ohne Zugriff auf den Quellordner.
-- [ ] Ergebnisse überstehen einen Neustart.
-- [ ] Alle Tests grün, `gridlock-check` 10 von 10.
+- [x] Installation in ein leeres Präfix startet von beliebigem Arbeitsverzeichnis.
+- [x] Archiv entpackt und gestartet, ohne Zugriff auf den Quellordner.
+- [x] Ergebnisse überstehen einen Neustart.
+- [x] Alle Tests grün, `gridlock-check` 10 von 10.

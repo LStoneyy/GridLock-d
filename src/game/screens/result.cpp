@@ -1,8 +1,6 @@
 #include "game/screens/result.hpp"
 
-#include <array>
 #include <cmath>
-#include <cstddef>
 #include <cstdio>
 #include <utility>
 
@@ -14,6 +12,7 @@
 #include "game/render/palette.hpp"
 #include "game/render/palette_raylib.hpp"
 #include "game/render/sprites.hpp"
+#include "game/render/star.hpp"
 
 namespace gridlock {
 
@@ -23,7 +22,7 @@ void Result::handleInput(const FrameInput& input) {
     lastMouseCanvasPos_ = input.mouseCanvasPos;
 
     if (input.quitRequested) {
-        pendingRequest_ = ScreenRequest::Quit;
+        pendingRequest_ = ScreenRequest::ShowMenu;
         return;
     }
 
@@ -34,39 +33,11 @@ void Result::handleInput(const FrameInput& input) {
         return;
     }
     if (input.confirmRequested) {
-        pendingRequest_ = summary_.isLastLevel ? ScreenRequest::RestartRun : ScreenRequest::NextLevel;
+        pendingRequest_ = summary_.isLastLevel ? ScreenRequest::ShowMenu : ScreenRequest::NextLevel;
     }
 }
 
 void Result::step(const DriveInput&, double dt) { animTime_ += dt; }
-
-namespace {
-
-constexpr int kStarSize = 9;
-constexpr std::array<const char*, kStarSize> kStar = {
-    "....#....", "....#....", "...###...", "#########", ".#######.",
-    "..#####..", "..#####..", ".###.###.", ".#.....#.",
-};
-
-bool starPixel(int x, int y) {
-    return x >= 0 && y >= 0 && x < kStarSize && y < kStarSize && kStar[static_cast<std::size_t>(y)][x] == '#';
-}
-
-// An earned star is filled, a missed one only an outline, so they differ without colour too.
-void drawStar(Vec2 center, bool filled) {
-    const int x0 = static_cast<int>(center.x) - kStarSize / 2;
-    const int y0 = static_cast<int>(center.y) - kStarSize / 2;
-    const Color color = render::toRaylib(filled ? render::kFlashYellow : render::kTrim);
-    for (int y = 0; y < kStarSize; ++y) {
-        for (int x = 0; x < kStarSize; ++x) {
-            if (!starPixel(x, y)) continue;
-            const bool inside = starPixel(x - 1, y) && starPixel(x + 1, y) && starPixel(x, y - 1) && starPixel(x, y + 1);
-            if (filled || !inside) DrawPixel(x0 + x, y0 + y, color);
-        }
-    }
-}
-
-}  // namespace
 
 void Result::draw(double) const {
     render::CarVisual visual;
@@ -86,7 +57,7 @@ void Result::draw(double) const {
     render::hud::draw(hud);
 
     const int panelWidth = 180;
-    const int panelHeight = summary_.isLastLevel ? 112 : 96;
+    const int panelHeight = summary_.isLastLevel ? 124 : 108;
     const int panelX = (kCanvasWidth - panelWidth) / 2;
     const int panelY = render::hud::kHeight + 18;
     DrawRectangle(panelX, panelY, panelWidth, panelHeight, render::toRaylib(render::kFieldSurround));
@@ -98,7 +69,7 @@ void Result::draw(double) const {
     y += 14;
 
     for (int i = 0; i < 3; ++i) {
-        drawStar(Vec2{static_cast<double>(textX + 6 + i * 16), static_cast<double>(y + 5)}, i < summary_.stars);
+        render::drawStar(textX + 2 + i * 16, y + 1, render::StarSize::Large, i < summary_.stars);
     }
     y += 16;
 
@@ -120,10 +91,12 @@ void Result::draw(double) const {
         std::snprintf(line, sizeof line, "TOTAL SCORE %lld", summary_.totalScore);
         DrawText(line, textX, y, 10, render::toRaylib(render::kFlashYellow));
         y += 14;
-        DrawText("ENTER RESTART    R RETRY", textX, y, 10, render::toRaylib(render::kWhite));
+        DrawText("ENTER MENU    R RETRY", textX, y, 10, render::toRaylib(render::kWhite));
     } else {
         DrawText("ENTER NEXT    R RETRY", textX, y, 10, render::toRaylib(render::kWhite));
     }
+    y += 12;
+    DrawText("ESC MENU", textX, y, 10, render::toRaylib(render::kWhite));
 }
 
 ScreenRequest Result::consumeRequest() {

@@ -5,9 +5,10 @@ out of a tight parking lot to a marked exit; every other parked car and every
 wall is static. It is not a sliding puzzle: nothing but your own car ever
 moves.
 
-Status: in development. Levels are playable from start to result screen, with
-placeholder graphics; more levels, pixel art and a menu follow. See `PLAN.md` and `specs/` for the full design and the
-remaining phases.
+![Level 9, Delivery Day](docs/screenshot.png)
+
+Ten levels of rising difficulty are included, and new ones are just JSON files.
+See `PLAN.md` and `specs/` (German) for the full design.
 
 ## Controls
 
@@ -17,9 +18,13 @@ remaining phases.
 | S / Down | Reverse (brakes while rolling forwards) |
 | A, D / Left, Right | Steer; the car only turns while it is moving |
 | R, or click `[R] RESET` | Restart the level |
-| Enter | Next level (on the result screen) |
+| Enter | Next level (on the result screen; after the last one, the menu) |
+| Esc | Back to the menu |
 | F11 | Fullscreen |
-| Esc | Quit |
+
+In the menu, the arrow keys or WASD select a level, Page Up and Page Down turn
+the page, Enter or Space starts, and Esc quits. The mouse works too. All levels
+are unlocked from the beginning.
 
 ## Scoring
 
@@ -29,11 +34,15 @@ accelerator or reverse. Three stars need a run without collisions within par;
 two stars need at least 600 points. A level is done as soon as your whole car is
 inside the exit.
 
-`--level N` starts at the Nth level.
+`--level N` skips the menu and starts the Nth level.
+
+Your best result per level is stored in
+`$XDG_DATA_HOME/gridlockd/progress.json` (normally
+`~/.local/share/gridlockd/progress.json`). Delete the file to start over.
 
 ## Building
 
-Requires CMake >= 3.24 and a C++20 compiler. Dependencies (raylib, nlohmann/json,
+Requires CMake >= 3.28 and a C++20 compiler. Dependencies (raylib, nlohmann/json,
 and, for tests, doctest) are fetched automatically by CMake via `FetchContent`
 on first configure; no network access is needed afterwards.
 
@@ -51,6 +60,24 @@ the fetched dependencies):
 cmake --preset debug
 cmake --build --preset debug
 ```
+
+### Installing
+
+```sh
+cmake --install build/release --prefix ~/.local
+```
+
+This installs both programs, the levels, a desktop entry, the icon and the
+licence texts of the bundled libraries. The result can be moved to another
+place as a whole. To get a `.tar.gz` that runs right after unpacking
+(`bin/gridlockd`), use:
+
+```sh
+cd build/release && cpack
+```
+
+The archive needs a distribution at least as recent (glibc, libstdc++) as the one
+it was built on.
 
 ### Required system packages
 
@@ -144,3 +171,20 @@ therefore runs through XWayland. Whether the canvas stays pixel-sharp under a
 *fractional* desktop scale factor on XWayland has not been verified yet; it is
 only confirmed sharp at integer window scales (see `specs/01-fundament.md`'s
 acceptance criteria).
+
+## Project structure
+
+| Path | Content |
+| --- | --- |
+| `src/core/` | Rules without any graphics: driving, collisions, levels, scoring, progress, solver and bot |
+| `src/game/` | The game itself: window, input, screens (`screens/`) and pixel art (`render/`) |
+| `src/tools/` | `gridlock-check`, the level checker |
+| `data/levels/` | One JSON file per level |
+| `tests/` | Unit tests (doctest) |
+| `packaging/` | Desktop entry, icon and third-party notices |
+| `specs/`, `PLAN.md` | Design documents (German) |
+
+## Licence
+
+No licence has been chosen for this project yet. The licences of the bundled
+libraries are listed in `packaging/THIRD_PARTY.md`.

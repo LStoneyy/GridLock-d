@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.24)
-project(gridlockd LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.28)
+project(gridlockd VERSION 0.1.0 DESCRIPTION "Top-down pixel-art unparking game" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,6 +49,10 @@ add_library(gridlock_core STATIC
     src/core/solver.cpp
     src/core/bot.hpp
     src/core/bot.cpp
+    src/core/progress.hpp
+    src/core/progress.cpp
+    src/core/level_grid.hpp
+    src/core/level_grid.cpp
 )
 target_include_directories(gridlock_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlock_core PRIVATE nlohmann_json::nlohmann_json)
@@ -73,6 +77,8 @@ add_executable(gridlockd
     src/game/paths.hpp
     src/game/paths.cpp
     src/game/screens/screen.hpp
+    src/game/screens/menu.hpp
+    src/game/screens/menu.cpp
     src/game/screens/play.hpp
     src/game/screens/play.cpp
     src/game/screens/result.hpp
@@ -91,6 +97,8 @@ add_executable(gridlockd
     src/game/render/world.cpp
     src/game/render/hud.hpp
     src/game/render/hud.cpp
+    src/game/render/star.hpp
+    src/game/render/star.cpp
 )
 target_include_directories(gridlockd PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(gridlockd PRIVATE gridlock_core raylib)
@@ -129,6 +137,8 @@ if(BUILD_TESTING)
         tests/test_solver.cpp
         tests/test_bot.cpp
         tests/test_sprites.cpp
+        tests/test_progress.cpp
+        tests/test_level_grid.cpp
         src/game/render/palette.hpp
         src/game/render/raster.hpp
         src/game/render/raster.cpp
@@ -158,3 +168,22 @@ if(BUILD_TESTING)
     add_test(NAME level_check_bad_name COMMAND sh -c
         "\"$1\" --json \"$(printf 'missing-\\377.json')\"; test $? -eq 1" sh $<TARGET_FILE:gridlock-check>)
 endif()
+
+# --- install and package -------------------------------------------------------------------
+# Relocatable: gridlockd finds its levels at ../share/gridlockd relative to itself (see
+# src/game/paths.cpp).
+include(GNUInstallDirs)
+set(_licenses ${CMAKE_INSTALL_DATADIR}/licenses/gridlockd)
+install(TARGETS gridlockd gridlock-check RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY data/levels DESTINATION ${CMAKE_INSTALL_DATADIR}/gridlockd FILES_MATCHING PATTERN "*.json")
+install(FILES packaging/gridlockd.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/gridlockd.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES packaging/THIRD_PARTY.md DESTINATION ${_licenses})
+install(FILES ${raylib_SOURCE_DIR}/LICENSE DESTINATION ${_licenses} RENAME raylib.txt)
+install(FILES ${raylib_SOURCE_DIR}/src/external/glfw/LICENSE.md DESTINATION ${_licenses} RENAME glfw.txt)
+install(FILES ${nlohmann_json_SOURCE_DIR}/LICENSE.MIT DESTINATION ${_licenses} RENAME nlohmann-json.txt)
+
+set(CPACK_GENERATOR TGZ)
+set(CPACK_PACKAGE_FILE_NAME gridlockd-${PROJECT_VERSION}-linux-${CMAKE_SYSTEM_PROCESSOR})
+set(CPACK_STRIP_FILES ON)
+include(CPack)

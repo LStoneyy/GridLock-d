@@ -13,7 +13,13 @@ FrameInput pollFrameInput() {
     input.quitRequested = IsKeyPressed(KEY_ESCAPE);
     input.toggleFullscreenRequested = IsKeyPressed(KEY_F11);
     input.resetRequested = IsKeyPressed(KEY_R);
-    input.confirmRequested = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
+    input.confirmRequested = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER) || IsKeyPressed(KEY_SPACE);
+    input.moveLeftRequested = IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A);
+    input.moveRightRequested = IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D);
+    input.moveUpRequested = IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W);
+    input.moveDownRequested = IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S);
+    input.pageUpRequested = IsKeyPressed(KEY_PAGE_UP);
+    input.pageDownRequested = IsKeyPressed(KEY_PAGE_DOWN);
     input.mouseLeftClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 
     // GetMousePosition() is in logical window units; the viewport (and windowToCanvas) work

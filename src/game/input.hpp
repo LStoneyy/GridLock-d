@@ -15,8 +15,18 @@ struct FrameInput {
     bool quitRequested = false;
     bool toggleFullscreenRequested = false;
     bool resetRequested = false;
-    // Enter or numpad Enter.
+    // Enter, numpad Enter or Space.
     bool confirmRequested = false;
+    // Arrow keys or WASD, just pressed; used by the Menu screen to move the level
+    // selection one cell (see core/level_grid.hpp). Held-key repeat is not implemented
+    // (optional per spec), so a held key moves the selection once per press.
+    bool moveLeftRequested = false;
+    bool moveRightRequested = false;
+    bool moveUpRequested = false;
+    bool moveDownRequested = false;
+    // PageUp/PageDown, just pressed; used by the Menu screen to flip a page.
+    bool pageUpRequested = false;
+    bool pageDownRequested = false;
     // Left mouse button pressed this frame, regardless of where the cursor is.
     bool mouseLeftClicked = false;
     // Current mouse position in canvas pixel coordinates, converted through the active

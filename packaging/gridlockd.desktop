@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=GridLock'd
+GenericName=Unparking Game
+GenericName[de]=Ausparkspiel
+Comment=Get your car out of a tight parking lot
+Comment[de]=Manövriere dein Auto aus einem engen Parkplatz
+Exec=gridlockd
+Icon=gridlockd
+Terminal=false
+Categories=Game;LogicGame;
+Keywords=parking;car;puzzle;pixel;
+StartupWMClass=GridLock'd
