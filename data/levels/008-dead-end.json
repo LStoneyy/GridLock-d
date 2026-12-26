@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "name": "Dead End",
+  "size": [240, 150],
+  "parTime": 25,
+  "start": { "pos": [170, 40], "angle": 270 },
+  "exit": { "pos": [22, 128], "size": [36, 28] },
+  "cars": [
+    { "type": "sedan", "pos": [60, 40], "angle": 270 },
+    { "type": "sedan", "pos": [82, 40], "angle": 270 },
+    { "type": "sedan", "pos": [104, 40], "angle": 270 },
+    { "type": "sedan", "pos": [126, 40], "angle": 270 },
+    { "type": "sedan", "pos": [154, 40], "angle": 270 },
+    { "type": "sedan", "pos": [186, 40], "angle": 270 },
+    { "type": "sedan", "pos": [204, 40], "angle": 270 },
+    { "type": "sedan", "pos": [92, 88], "angle": 90 },
+    { "type": "sedan", "pos": [114, 88], "angle": 90 },
+    { "type": "sedan", "pos": [136, 88], "angle": 90 },
+    { "type": "sedan", "pos": [158, 88], "angle": 90 },
+    { "type": "sedan", "pos": [190, 88], "angle": 90 }
+  ],
+  "walls": [
+    { "pos": [140, 21], "size": [200, 6] },
+    { "pos": [215, 64], "size": [6, 80] },
+    { "pos": [144, 107], "size": [148, 6] }
+  ]
+}

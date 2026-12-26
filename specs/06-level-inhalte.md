@@ -48,7 +48,7 @@ Querlücken und Durchfahrten sind mindestens 18 px breit. Bei 16 px bliebe exakt
 Entwurf → `gridlock-check` → Screenshot ansehen → Maße anpassen → Par-Zeit setzen.
 
 ## Abnahme
-- [ ] `gridlock-check data/levels`: 10 von 10 bestanden, Bot überall 0 Kollisionen, keine Warnungen.
-- [ ] Richtungswechsel entsprechen der Tabelle.
-- [ ] Screenshots aller Level gesichtet.
+- [x] `gridlock-check data/levels`: 10 von 10 bestanden, Bot überall 0 Kollisionen, keine Warnungen.
+- [x] Richtungswechsel entsprechen der Tabelle.
+- [x] Screenshots aller Level gesichtet.
 - [ ] **Spieltest durch den Nutzer:** alle 10 geschafft, Reihenfolge fühlt sich ansteigend an. Rückmeldungen sind eingearbeitet oder notiert.

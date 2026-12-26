@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "name": "Delivery Day",
+  "size": [320, 166],
+  "parTime": 25,
+  "start": { "pos": [60, 142], "angle": 270 },
+  "exit": { "pos": [300, 26], "size": [32, 32] },
+  "cars": [
+    { "type": "sedan", "pos": [44, 142], "angle": 270 },
+    { "type": "sedan", "pos": [76, 142], "angle": 270 },
+    { "type": "sedan", "pos": [96, 142], "angle": 270 },
+    { "type": "truck", "pos": [40, 98], "angle": 0 },
+    { "type": "truck", "pos": [82, 98], "angle": 0 },
+    { "type": "truck", "pos": [124, 98], "angle": 0 },
+    { "type": "truck", "pos": [160, 140], "angle": 90 },
+    { "type": "truck", "pos": [196, 60], "angle": 90 },
+    { "type": "truck", "pos": [196, 20], "angle": 90 },
+    { "type": "truck", "pos": [250, 90], "angle": 0 },
+    { "type": "truck", "pos": [290, 90], "angle": 0 },
+    { "type": "truck", "pos": [20, 60], "angle": 90 },
+    { "type": "truck", "pos": [120, 40], "angle": 0 }
+  ],
+  "walls": []
+}

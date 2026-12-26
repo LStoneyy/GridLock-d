@@ -13,7 +13,7 @@ using gridlock::runBot;
 
 namespace {
 
-// Same content as data/levels/001-first-exit.json (see also tests/test_level.cpp).
+// A straight drive to the exit (see also tests/test_level.cpp).
 const std::string kLevel001Json = R"({
   "formatVersion": 1,
   "name": "First Exit",

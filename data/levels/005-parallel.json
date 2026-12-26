@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "name": "Parallel",
+  "size": [320, 110],
+  "parTime": 20,
+  "start": { "pos": [120, 88], "angle": 0 },
+  "exit": { "pos": [300, 40], "size": [32, 28] },
+  "cars": [
+    { "type": "van", "pos": [56, 88], "angle": 0 },
+    { "type": "sedan", "pos": [87, 88], "angle": 0 },
+    { "type": "sedan", "pos": [153, 88], "angle": 0 },
+    { "type": "compact", "pos": [182, 88], "angle": 0 },
+    { "type": "van", "pos": [214, 88], "angle": 0 },
+    { "type": "sedan", "pos": [50, 16], "angle": 180 },
+    { "type": "van", "pos": [90, 16], "angle": 180 },
+    { "type": "sedan", "pos": [140, 16], "angle": 180 },
+    { "type": "compact", "pos": [180, 16], "angle": 180 },
+    { "type": "truck", "pos": [230, 16], "angle": 180 }
+  ],
+  "walls": [
+    { "pos": [160, 100.5], "size": [320, 7] }
+  ]
+}

@@ -4,10 +4,22 @@
   "size": [320, 166],
   "parTime": 20,
   "start": { "pos": [40, 83], "angle": 0 },
-  "exit": { "pos": [300, 83], "size": [36, 28], "angle": 0 },
+  "exit": { "pos": [300, 83], "size": [36, 28] },
   "cars": [
-    { "type": "sedan", "pos": [160, 40], "angle": 90 },
-    { "type": "sedan", "pos": [160, 126], "angle": 90 }
+    { "type": "sedan", "pos": [70, 20], "angle": 90 },
+    { "type": "compact", "pos": [100, 20], "angle": 90 },
+    { "type": "sedan", "pos": [130, 20], "angle": 90 },
+    { "type": "van", "pos": [160, 20], "angle": 90 },
+    { "type": "sedan", "pos": [190, 20], "angle": 90 },
+    { "type": "compact", "pos": [220, 20], "angle": 90 },
+    { "type": "sedan", "pos": [250, 20], "angle": 90 },
+    { "type": "van", "pos": [70, 146], "angle": 270 },
+    { "type": "sedan", "pos": [100, 146], "angle": 270 },
+    { "type": "sedan", "pos": [130, 146], "angle": 270 },
+    { "type": "compact", "pos": [160, 146], "angle": 270 },
+    { "type": "sedan", "pos": [190, 146], "angle": 270 },
+    { "type": "van", "pos": [220, 146], "angle": 270 },
+    { "type": "sedan", "pos": [250, 146], "angle": 270 }
   ],
   "walls": []
 }

@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "name": "Narrow Aisle",
+  "size": [260, 140],
+  "parTime": 20,
+  "start": { "pos": [70, 71], "angle": 270 },
+  "exit": { "pos": [238, 118], "size": [30, 36] },
+  "cars": [
+    { "type": "sedan", "pos": [30, 18], "angle": 90 },
+    { "type": "compact", "pos": [50, 18], "angle": 90 },
+    { "type": "sedan", "pos": [70, 18], "angle": 90 },
+    { "type": "van", "pos": [90, 18], "angle": 90 },
+    { "type": "sedan", "pos": [110, 18], "angle": 90 },
+    { "type": "compact", "pos": [130, 18], "angle": 90 },
+    { "type": "sedan", "pos": [150, 18], "angle": 90 },
+    { "type": "compact", "pos": [170, 18], "angle": 90 },
+    { "type": "sedan", "pos": [190, 18], "angle": 90 },
+    { "type": "sedan", "pos": [210, 18], "angle": 90 },
+    { "type": "sedan", "pos": [34, 71], "angle": 270 },
+    { "type": "compact", "pos": [52, 71], "angle": 270 },
+    { "type": "sedan", "pos": [88, 71], "angle": 270 },
+    { "type": "sedan", "pos": [106, 71], "angle": 270 },
+    { "type": "compact", "pos": [124, 71], "angle": 270 },
+    { "type": "sedan", "pos": [142, 71], "angle": 270 },
+    { "type": "sedan", "pos": [160, 71], "angle": 270 },
+    { "type": "compact", "pos": [178, 71], "angle": 270 },
+    { "type": "sedan", "pos": [196, 71], "angle": 270 }
+  ],
+  "walls": [
+    { "pos": [107, 89], "size": [214, 6] }
+  ]
+}

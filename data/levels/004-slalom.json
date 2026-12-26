@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "name": "Slalom",
+  "size": [320, 166],
+  "parTime": 25,
+  "start": { "pos": [30, 140], "angle": 0 },
+  "exit": { "pos": [300, 30], "size": [32, 32] },
+  "cars": [
+    { "type": "sedan", "pos": [80, 16], "angle": 90 },
+    { "type": "sedan", "pos": [80, 43], "angle": 90 },
+    { "type": "sedan", "pos": [80, 70], "angle": 90 },
+    { "type": "sedan", "pos": [200, 16], "angle": 90 },
+    { "type": "sedan", "pos": [200, 43], "angle": 90 },
+    { "type": "sedan", "pos": [200, 70], "angle": 90 },
+    { "type": "sedan", "pos": [140, 96], "angle": 90 },
+    { "type": "sedan", "pos": [140, 123], "angle": 90 },
+    { "type": "sedan", "pos": [140, 150], "angle": 90 },
+    { "type": "sedan", "pos": [260, 96], "angle": 90 },
+    { "type": "sedan", "pos": [260, 123], "angle": 90 },
+    { "type": "sedan", "pos": [260, 150], "angle": 90 }
+  ],
+  "walls": []
+}

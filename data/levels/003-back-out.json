@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "name": "Back Out",
+  "size": [320, 166],
+  "parTime": 15,
+  "start": { "pos": [150, 56], "angle": 315 },
+  "exit": { "pos": [300, 95], "size": [32, 32] },
+  "cars": [
+    { "type": "sedan", "pos": [54, 56], "angle": 315 },
+    { "type": "sedan", "pos": [86, 56], "angle": 315 },
+    { "type": "sedan", "pos": [118, 56], "angle": 315 },
+    { "type": "sedan", "pos": [182, 56], "angle": 315 },
+    { "type": "sedan", "pos": [214, 56], "angle": 315 },
+    { "type": "sedan", "pos": [246, 56], "angle": 315 },
+    { "type": "sedan", "pos": [40, 136], "angle": 270 },
+    { "type": "compact", "pos": [64, 136], "angle": 270 },
+    { "type": "sedan", "pos": [88, 136], "angle": 270 },
+    { "type": "van", "pos": [112, 136], "angle": 270 },
+    { "type": "sedan", "pos": [136, 136], "angle": 270 },
+    { "type": "compact", "pos": [160, 136], "angle": 270 },
+    { "type": "sedan", "pos": [184, 136], "angle": 270 },
+    { "type": "sedan", "pos": [208, 136], "angle": 270 },
+    { "type": "compact", "pos": [232, 136], "angle": 270 },
+    { "type": "sedan", "pos": [256, 136], "angle": 270 }
+  ],
+  "walls": [
+    { "pos": [155, 31], "size": [250, 6] }
+  ]
+}
