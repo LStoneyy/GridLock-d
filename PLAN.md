@@ -88,6 +88,7 @@ Abhängigkeitsrichtung: `game` und `tools` → `core`. `core` kennt weder raylib
 | 7 | [Pixel-Art](specs/07-pixel-art.md) | Endgültige Optik statt Platzhalterformen | 4 |
 | 8 | [Menü, Fortschritt & Paket](specs/08-menue-fortschritt-paket.md) | Levelauswahl, Spielstand, Installation | 6, 7 |
 | 9 | [Feinere Grafik & Einstellungen](specs/09-grafik-einstellungen.md) | 640×360, neue Fahrzeuge, Kennzeichnung des eigenen Autos, Anzeige-Einstellungen | 7, 8 |
+| 10 | [Level 11–20](specs/10-level-11-20.md) | 10 weitere geprüfte Level | 6, 9 |
 
 Jede Phase endet mit grünem Build ohne Warnungen im eigenen Code, grünen Tests, geprüftem Diff und einem startbaren Spiel.
 

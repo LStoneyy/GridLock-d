@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "name": "Keyhole",
+  "size": [320, 150],
+  "parTime": 30,
+  "start": { "pos": [26, 120], "angle": 0 },
+  "exit": { "pos": [300, 110], "size": [30, 32] },
+  "cars": [
+    { "type": "sedan", "pos": [26, 20], "angle": 90 },
+    { "type": "sedan", "pos": [46, 20], "angle": 90 },
+    { "type": "compact", "pos": [110, 130], "angle": 270 },
+    { "type": "sedan", "pos": [92, 20], "angle": 90 },
+    { "type": "sedan", "pos": [180, 18], "angle": 90 },
+    { "type": "sedan", "pos": [160, 18], "angle": 90 },
+    { "type": "sedan", "pos": [240, 132], "angle": 270 }
+  ],
+  "walls": [
+    { "pos": [73, 15], "size": [6, 30] },
+    { "pos": [73, 101], "size": [6, 98] },
+    { "pos": [137, 48], "size": [6, 96] },
+    { "pos": [137, 134], "size": [6, 32] },
+    { "pos": [203, 17], "size": [6, 34] },
+    { "pos": [203, 103], "size": [6, 94] },
+    { "pos": [265, 36], "size": [6, 72] },
+    { "pos": [265, 122], "size": [6, 56] }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "name": "Tight Corners",
+  "size": [184, 132],
+  "parTime": 50,
+  "start": { "pos": [13, 112], "angle": 270 },
+  "exit": { "pos": [171, 114], "size": [24, 30] },
+  "cars": [
+    { "type": "sedan", "pos": [40, 36], "angle": 0 },
+    { "type": "compact", "pos": [40, 52], "angle": 180 },
+    { "type": "sedan", "pos": [40, 68], "angle": 0 },
+    { "type": "sedan", "pos": [40, 84], "angle": 180 },
+    { "type": "compact", "pos": [40, 100], "angle": 0 },
+    { "type": "sedan", "pos": [40, 116], "angle": 180 },
+    { "type": "sedan", "pos": [92, 14], "angle": 0 },
+    { "type": "compact", "pos": [92, 30], "angle": 180 },
+    { "type": "sedan", "pos": [92, 46], "angle": 0 },
+    { "type": "sedan", "pos": [92, 62], "angle": 180 },
+    { "type": "compact", "pos": [92, 78], "angle": 0 },
+    { "type": "sedan", "pos": [92, 94], "angle": 180 },
+    { "type": "sedan", "pos": [144, 36], "angle": 0 },
+    { "type": "compact", "pos": [144, 52], "angle": 180 },
+    { "type": "sedan", "pos": [144, 68], "angle": 0 },
+    { "type": "sedan", "pos": [144, 84], "angle": 180 },
+    { "type": "compact", "pos": [144, 100], "angle": 0 },
+    { "type": "sedan", "pos": [144, 116], "angle": 180 }
+  ],
+  "walls": [
+    { "pos": [40, 26], "size": [28, 4] },
+    { "pos": [92, 106], "size": [28, 4] },
+    { "pos": [144, 24], "size": [28, 4] }
+  ]
+}

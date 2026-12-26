@@ -7,7 +7,7 @@ moves.
 
 ![Level 9, Delivery Day](docs/screenshot.png)
 
-Ten levels of rising difficulty are included, and new ones are just JSON files.
+Twenty levels of rising difficulty are included, and new ones are just JSON files.
 See `PLAN.md` and `specs/` (German) for the full design.
 
 ## Controls

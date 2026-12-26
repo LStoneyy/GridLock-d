@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "name": "Double Parked",
+  "size": [320, 104],
+  "parTime": 25,
+  "start": { "pos": [70, 92], "angle": 0 },
+  "exit": { "pos": [300, 78], "size": [32, 28] },
+  "cars": [
+    { "type": "van", "pos": [34, 92], "angle": 0 },
+    { "type": "sedan", "pos": [103, 92], "angle": 0 },
+    { "type": "sedan", "pos": [134, 92], "angle": 0 },
+    { "type": "compact", "pos": [162, 92], "angle": 0 },
+    { "type": "sedan", "pos": [190, 92], "angle": 0 },
+    { "type": "van", "pos": [222, 92], "angle": 0 },
+    { "type": "sedan", "pos": [254, 92], "angle": 0 },
+    { "type": "sedan", "pos": [30, 12], "angle": 180 },
+    { "type": "compact", "pos": [58, 12], "angle": 180 },
+    { "type": "van", "pos": [88, 12], "angle": 180 },
+    { "type": "sedan", "pos": [120, 12], "angle": 180 },
+    { "type": "sedan", "pos": [150, 12], "angle": 180 },
+    { "type": "truck", "pos": [188, 12], "angle": 180 },
+    { "type": "sedan", "pos": [226, 12], "angle": 180 },
+    { "type": "compact", "pos": [254, 12], "angle": 180 },
+    { "type": "sedan", "pos": [284, 12], "angle": 180 },
+    { "type": "van", "pos": [118, 72], "angle": 4 },
+    { "type": "truck", "pos": [172, 40], "angle": 356 },
+    { "type": "truck", "pos": [232, 64], "angle": 3 },
+    { "type": "sedan", "pos": [288, 46], "angle": 184 }
+  ],
+  "walls": []
+}

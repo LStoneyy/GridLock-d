@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "name": "Valet",
+  "size": [300, 93.5],
+  "parTime": 25,
+  "start": { "pos": [62, 22], "angle": 270 },
+  "exit": { "pos": [200, 77.5], "size": [30, 16] },
+  "cars": [
+    { "type": "sedan", "pos": [20, 22], "angle": 270 },
+    { "type": "compact", "pos": [42, 22], "angle": 270 },
+    { "type": "sedan", "pos": [82, 22], "angle": 270 },
+    { "type": "sedan", "pos": [104, 22], "angle": 270 },
+    { "type": "sedan", "pos": [126, 22], "angle": 270 },
+    { "type": "sedan", "pos": [148, 22], "angle": 270 },
+    { "type": "compact", "pos": [170, 22], "angle": 270 },
+    { "type": "sedan", "pos": [192, 22], "angle": 270 },
+    { "type": "sedan", "pos": [214, 22], "angle": 270 },
+    { "type": "compact", "pos": [236, 22], "angle": 270 },
+    { "type": "sedan", "pos": [258, 22], "angle": 270 },
+    { "type": "compact", "pos": [280, 22], "angle": 270 },
+    { "type": "van", "pos": [60, 78.5], "angle": 0 },
+    { "type": "sedan", "pos": [92, 78.5], "angle": 0 },
+    { "type": "compact", "pos": [120, 78.5], "angle": 0 },
+    { "type": "sedan", "pos": [170, 78.5], "angle": 0 },
+    { "type": "sedan", "pos": [230, 78.5], "angle": 0 },
+    { "type": "van", "pos": [260, 78.5], "angle": 0 },
+    { "type": "truck", "pos": [134, 43], "angle": 0 }
+  ],
+  "walls": [
+    { "pos": [150, 3], "size": [300, 6] },
+    { "pos": [150, 90], "size": [300, 7] }
+  ]
+}

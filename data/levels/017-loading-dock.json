@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "name": "Loading Dock",
+  "size": [300, 110],
+  "parTime": 20,
+  "start": { "pos": [110, 24], "angle": 270 },
+  "exit": { "pos": [280, 74], "size": [30, 32] },
+  "cars": [
+    { "type": "truck", "pos": [27, 29], "angle": 90 },
+    { "type": "truck", "pos": [48, 29], "angle": 90 },
+    { "type": "truck", "pos": [69, 29], "angle": 90 },
+    { "type": "truck", "pos": [90, 29], "angle": 90 },
+    { "type": "truck", "pos": [130, 29], "angle": 90 },
+    { "type": "truck", "pos": [151, 29], "angle": 90 },
+    { "type": "truck", "pos": [172, 29], "angle": 90 },
+    { "type": "truck", "pos": [214, 29], "angle": 90 },
+    { "type": "truck", "pos": [235, 29], "angle": 90 },
+    { "type": "truck", "pos": [193, 58], "angle": 75 },
+    { "type": "truck", "pos": [90, 95], "angle": 0 },
+    { "type": "truck", "pos": [40, 95], "angle": 0 },
+    { "type": "truck", "pos": [146, 87], "angle": 345 },
+    { "type": "truck", "pos": [242, 95], "angle": 0 }
+  ],
+  "walls": [
+    { "pos": [125, 4], "size": [250, 8] },
+    { "pos": [150, 106], "size": [300, 8] }
+  ]
+}

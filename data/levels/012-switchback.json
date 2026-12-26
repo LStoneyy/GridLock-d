@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "name": "Switchback",
+  "size": [320, 166],
+  "parTime": 55,
+  "start": { "pos": [24, 26], "angle": 0 },
+  "exit": { "pos": [298, 140], "size": [32, 32] },
+  "cars": [
+    { "type": "sedan", "pos": [90, 8], "angle": 0 },
+    { "type": "van", "pos": [122, 8], "angle": 0 },
+    { "type": "compact", "pos": [152, 8], "angle": 0 },
+    { "type": "sedan", "pos": [210, 43], "angle": 0 },
+    { "type": "sedan", "pos": [238, 43], "angle": 0 },
+    { "type": "van", "pos": [215, 102], "angle": 180 },
+    { "type": "sedan", "pos": [184, 102], "angle": 180 },
+    { "type": "compact", "pos": [110, 65], "angle": 180 },
+    { "type": "sedan", "pos": [84, 65], "angle": 180 },
+    { "type": "sedan", "pos": [110, 123], "angle": 0 },
+    { "type": "van", "pos": [142, 123], "angle": 0 },
+    { "type": "compact", "pos": [200, 157], "angle": 0 },
+    { "type": "sedan", "pos": [228, 157], "angle": 0 }
+  ],
+  "walls": [
+    { "pos": [131, 54], "size": [262, 4] },
+    { "pos": [189, 112], "size": [262, 4] }
+  ]
+}
